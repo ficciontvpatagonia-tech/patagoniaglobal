@@ -31,17 +31,19 @@ CSS = """<style>
 </style>"""
 
 
-def card(n, t, d, links):
-    """links: lista de (es,en,pt,zh,href) — href '' = texto plano."""
+def card(n, t, d, links, li=0):
+    """links: lista de (es,en,pt,zh,href) — href '' = texto plano.
+    li = índice de idioma (0=es,1=en,2=pt,3=zh): elige la etiqueta traducida."""
     out_links = []
-    for es, en, pt, zh, href in links:
+    for labels, href in ((l[:4], l[4]) for l in links):
+        etiqueta = labels[li]
         if href:
             if href.startswith("mailto:"):
-                out_links.append(f'<span>📧 <a href="{href}">{es}</a></span>')
+                out_links.append(f'<span>📧 <a href="{href}">{etiqueta}</a></span>')
             else:
-                out_links.append(f'<span>🔗 <a href="{href}" target="_blank" rel="noopener">{es}</a></span>')
+                out_links.append(f'<span>🔗 <a href="{href}" target="_blank" rel="noopener">{etiqueta}</a></span>')
         else:
-            out_links.append(f"<span>🔗 {es}</span>")
+            out_links.append(f"<span>🔗 {etiqueta}</span>")
     lk = '<div class="ayuda-link">' + " &nbsp;·&nbsp; ".join(out_links) + "</div>"
     return (f'<div class="ayuda-card"><div class="t"><span class="n">{n}</span>{t}</div>'
             f'<div class="d">{d}</div>{lk}</div>')
@@ -347,8 +349,7 @@ def build_cuerpo(lang):
     def item_html(n):
         it = ITEMS[n-1]
         tit = t(it["t"]); des = t(it["d"])
-        links = [(l[0], l[1], l[2], l[3], l[4]) for l in it["links"]]
-        return card(n, tit, des, links)
+        return card(n, tit, des, it["links"], LI)
 
     out = [CSS, "<p>" + INTRO[lang] + "</p>"]
     out.append('<div class="ayuda-pais">' + PAIS[lang] + "</div>")
