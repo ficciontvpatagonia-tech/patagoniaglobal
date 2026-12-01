@@ -105,8 +105,10 @@ def update_switcher_and_hreflang(html: str, note_id: str, active_lang: str) -> s
     switcher = make_switcher(note_id, active_lang)
     hreflang = make_hreflang(note_id)
 
-    # Add CSS if missing
-    if ".lang-switcher" not in html:
+    # Add CSS if missing (checks for the actual rule, not just any ".lang-switcher"
+    # reference — the gp-tap block already mentions .lang-switcher a::after and was
+    # silently skipping the pill CSS for every new multiidioma note).
+    if "lang-switcher{display" not in html:
         html = html.replace("  </style>", f"{SWITCHER_CSS}\n  </style>", 1)
 
     # Replace existing switcher, or inject it
