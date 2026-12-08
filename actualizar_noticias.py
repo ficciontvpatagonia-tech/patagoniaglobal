@@ -2038,7 +2038,7 @@ def _foto_sin_marca_ajena(data):
                 {"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": b64}},
                 {"type": "text", "text": (
                     "Sos el editor fotográfico de un diario. Buscá en la imagen elementos gráficos AGREGADOS sobre la "
-                    "foto: logo o marca de agua de un medio o agencia, banner o franja con texto/titular, crédito "
+                    "foto: logo o marca de agua de un medio o agencia, banner o franja con texto/titular, cualquier letra, palabra o texto sobreimpreso, crédito "
                     "impreso, viñeta o borde oscurecido, marco. Respondé SOLO con JSON: "
                     '{"limpia": true|false, "marcas": [{"que": "...", "caja": [x0, y0, x1, y1]}]} '
                     "con cada caja en coordenadas normalizadas 0 a 1 desde la esquina superior izquierda "
@@ -2068,7 +2068,7 @@ def _foto_sin_marca_ajena(data):
         return {"limpia": limpia, "marcas": cajas, "fondo_medio": fondo_medio,
                 "cabeza_cortada": bool(d.get("cabeza_cortada"))}
     except Exception as e:
-        print(f"[visión no disponible: {str(e)[:50]}]", end=" ")
+        print(f"[visión no disponible: {str(e)[:220]}]", end=" ")
         return None
 
 
