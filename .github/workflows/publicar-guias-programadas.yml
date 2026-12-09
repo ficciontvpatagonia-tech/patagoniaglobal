@@ -1,0 +1,48 @@
+name: Publicar guías programadas
+
+# Guías de verano 2027, una por jueves (ver CALENDARIO en _scripts/publicar_guia_verano.py):
+# 10/12 ballenas · 17/12 playas · 24/12 lagos. Corre todos los días a las 10:00 (AR):
+# publica las que ya tienen fecha cumplida y no están en guias.json (si un día falla, sale al siguiente).
+# Las páginas esperan en _programadas/notas/ (así el sitemap diario no las toma antes); el día de salida pasan a notas/
+# y se suman a Guías, Turismo, buscador y sitemap.
+# Aprobado por Marto el 08/12/2026. Borrar después del 24/12/2026.
+
+on:
+  schedule:
+    - cron: '0 13 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publicar-guias-programadas
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v6
+
+      - name: Configurar Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+
+      - name: Publicar las guías con fecha cumplida
+        run: python3 _scripts/publicar_guia_verano.py --programadas
+
+      - name: Commitear si cambió
+        run: |
+          git config user.name "GLOBALpatagonia Bot"
+          git config user.email "bot@globalpatagonia.org"
+          git add -A guias.json guias_historial.json search-index.json sitemap.xml turismo.json notas/ _programadas/
+          git diff --staged --quiet && exit 0
+          git commit -m "Guía de verano programada publicada — $(date -u +'%d/%m') [skip-news]"
+          for i in 1 2 3; do
+            git push && exit 0
+            git pull --rebase origin main || exit 1
+          done
+          git push
