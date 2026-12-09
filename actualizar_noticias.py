@@ -2255,6 +2255,9 @@ def elegir_mejor_foto_fuente(nota, nota_id):
 
 
 
+FUENTES_FOTO_CON_LOGO = ("adnsur.com.ar",)
+
+
 def resolver_imagen(nota, fotos_propias, fotos_usadas):
     """Jerarquía: página publicada (FIJA) > RSS > og:image > foto propia > Unsplash > fallback. Siempre ruta local."""
     nota_id = nota.get("id", "sin-id")
@@ -2266,13 +2269,22 @@ def resolver_imagen(nota, fotos_propias, fotos_usadas):
         print(f"    [{nota_id}] foto fijada desde página publicada → {publicada}")
         return publicada
 
+    # Medios cuyas fotos traen SIEMPRE logo/texto sobreimpreso (ADN Sur: logo + firma + leyenda).
+    # Regla sin visión (Marto, 09/12/2026): nunca usar su foto → foto propia del tema / Unsplash.
+    if any(d in str(nota.get("url_original", "")).lower() for d in FUENTES_FOTO_CON_LOGO):
+        print(f"    [{nota_id}] fuente con logo en sus fotos → alternativa (foto propia / Unsplash)")
+        nota = dict(nota, imagen="", skip_og_image=True)
+        mejor = None
+    else:
+        mejor = "_buscar"
     # Foto de la fuente: la de mayor resolución, sin marcas de otros medios (ver bloque FOTO DE NOTA)
-    print(f"    [{nota_id}] foto fuente (mejor resolución)...", end=" ", flush=True)
+    if mejor: print(f"    [{nota_id}] foto fuente (mejor resolución)...", end=" ", flush=True)
     try:
-        mejor = elegir_mejor_foto_fuente(nota, nota_id)
+        mejor = elegir_mejor_foto_fuente(nota, nota_id) if mejor else None
         if mejor:
             return mejor
-        print("    → sin foto de fuente utilizable; alternativas (foto propia / Unsplash)")
+        if not nota.get("skip_og_image"):
+            print("    → sin foto de fuente utilizable; alternativas (foto propia / Unsplash)")
         nota = dict(nota, imagen="", skip_og_image=True)   # ya evaluadas: no repetir el flujo viejo
     except Exception as e:
         print(f"falló ({e}) → flujo anterior")
