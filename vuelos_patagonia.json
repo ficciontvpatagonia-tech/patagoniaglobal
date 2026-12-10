@@ -1,22 +1,13 @@
 {
  "fuente": "Aeropuertos Argentina + London Supply",
- "actualizado": "2026-12-09T20:55-03:00",
+ "actualizado": "2026-12-10T10:23-03:00",
  "aeropuertos": {
   "NQN": {
    "nombre": "Neuquén",
    "arribos": [
     {
-     "hora": "07:07",
-     "real": "06:56",
-     "nro": "WJ 3161",
-     "aerolinea": "JetSMART",
-     "ciudad": "Ezeiza",
-     "estado": "Aterrizado",
-     "color": "#008000"
-    },
-    {
      "hora": "07:10",
-     "real": "",
+     "real": "06:54",
      "nro": "AR 1984",
      "aerolinea": "Aerolíneas Argentinas",
      "ciudad": "Ezeiza",
@@ -24,8 +15,8 @@
      "color": "#008000"
     },
     {
-     "hora": "08:30",
-     "real": "08:25",
+     "hora": "08:25",
+     "real": "08:14",
      "nro": "AR 1636",
      "aerolinea": "Aerolíneas Argentinas",
      "ciudad": "Aeroparque",
@@ -33,154 +24,136 @@
      "color": "#008000"
     },
     {
-     "hora": "09:15",
-     "real": "09:02",
-     "nro": "AR 1638",
-     "aerolinea": "Aerolíneas Argentinas",
+     "hora": "09:12",
+     "real": "09:19",
+     "nro": "WJ 3173",
+     "aerolinea": "JetSMART",
      "ciudad": "Aeroparque",
      "estado": "Aterrizado",
      "color": "#008000"
     },
     {
-     "hora": "10:00",
-     "real": "09:23",
-     "nro": "AR 1640",
+     "hora": "09:15",
+     "real": "09:24",
+     "nro": "AR 1638",
      "aerolinea": "Aerolíneas Argentinas",
      "ciudad": "Ezeiza",
      "estado": "Aterrizado",
      "color": "#008000"
     },
     {
-     "hora": "10:54",
-     "real": "10:32",
-     "nro": "WJ 3505",
-     "aerolinea": "JetSMART",
-     "ciudad": "Salta",
-     "estado": "Aterrizado",
-     "color": "#008000"
+     "hora": "10:40",
+     "real": "",
+     "nro": "AR 1640",
+     "aerolinea": "Aerolíneas Argentinas",
+     "ciudad": "Aeroparque",
+     "estado": "En Horario",
+     "color": "#C0C0C0"
     },
     {
-     "hora": "12:30",
-     "real": "12:09",
+     "hora": "11:11",
+     "real": "",
+     "nro": "WJ 3503",
+     "aerolinea": "JetSMART",
+     "ciudad": "Salta",
+     "estado": "En Horario",
+     "color": "#C0C0C0"
+    },
+    {
+     "hora": "12:13",
+     "real": "",
+     "nro": "WJ 3161",
+     "aerolinea": "JetSMART",
+     "ciudad": "Aeroparque",
+     "estado": "En Horario",
+     "color": "#C0C0C0"
+    },
+    {
+     "hora": "12:55",
+     "real": "",
      "nro": "AR 1431",
      "aerolinea": "Aerolíneas Argentinas",
      "ciudad": "Comodoro Rivadavia",
-     "estado": "Aterrizado",
-     "color": "#008000"
+     "estado": "En Horario",
+     "color": "#C0C0C0"
     },
     {
-     "hora": "13:02",
-     "real": "13:09",
-     "nro": "WJ 3923",
-     "aerolinea": "JetSMART",
-     "ciudad": "Aeroparque",
-     "estado": "Aterrizado",
-     "color": "#008000"
-    },
-    {
-     "hora": "13:25",
-     "real": "13:23",
+     "hora": "13:45",
+     "real": "",
      "nro": "AR 1642",
      "aerolinea": "Aerolíneas Argentinas",
      "ciudad": "Aeroparque",
-     "estado": "Aterrizado",
-     "color": "#008000"
+     "estado": "En Horario",
+     "color": "#C0C0C0"
     },
     {
-     "hora": "14:20",
-     "real": "13:53",
+     "hora": "14:25",
+     "real": "",
      "nro": "AR 1572",
      "aerolinea": "Aerolíneas Argentinas",
      "ciudad": "Córdoba",
-     "estado": "Aterrizado",
-     "color": "#008000"
+     "estado": "En Horario",
+     "color": "#C0C0C0"
     },
     {
-     "hora": "15:30",
-     "real": "15:19",
+     "hora": "15:20",
+     "real": "",
      "nro": "AR 1430",
      "aerolinea": "Aerolíneas Argentinas",
      "ciudad": "Mendoza",
-     "estado": "Aterrizado",
-     "color": "#008000"
+     "estado": "En Horario",
+     "color": "#C0C0C0"
     },
     {
-     "hora": "16:00",
-     "real": "15:33",
-     "nro": "WJ 3173",
-     "aerolinea": "JetSMART",
-     "ciudad": "Ezeiza",
-     "estado": "Aterrizado",
-     "color": "#008000"
-    },
-    {
-     "hora": "16:15",
-     "real": "15:51",
+     "hora": "17:55",
+     "real": "",
      "nro": "AR 1646",
      "aerolinea": "Aerolíneas Argentinas",
      "ciudad": "Aeroparque",
-     "estado": "Aterrizado",
-     "color": "#008000"
+     "estado": "En Horario",
+     "color": "#C0C0C0"
     },
     {
-     "hora": "18:35",
-     "real": "19:02",
-     "nro": "AR 1648",
-     "aerolinea": "Aerolíneas Argentinas",
-     "ciudad": "Aeroparque",
-     "estado": "Aterrizado",
-     "color": "#008000"
-    },
-    {
-     "hora": "19:22",
-     "real": "19:11",
-     "nro": "WJ 3926",
+     "hora": "18:24",
+     "real": "",
+     "nro": "WJ 3175",
      "aerolinea": "JetSMART",
-     "ciudad": "Córdoba",
-     "estado": "Aterrizado",
-     "color": "#008000"
+     "ciudad": "Aeroparque",
+     "estado": "En Horario",
+     "color": "#C0C0C0"
     },
     {
      "hora": "19:45",
-     "real": "19:31",
+     "real": "",
      "nro": "AR 1650",
      "aerolinea": "Aerolíneas Argentinas",
      "ciudad": "Aeroparque",
-     "estado": "Aterrizado",
-     "color": "#008000"
+     "estado": "",
+     "color": "#C0C0C0"
     },
     {
-     "hora": "20:50",
-     "real": "21:29",
+     "hora": "21:00",
+     "real": "",
      "nro": "AR 1632",
      "aerolinea": "Aerolíneas Argentinas",
      "ciudad": "Aeroparque",
-     "estado": "Demorado",
-     "color": "#FB671E"
+     "estado": "",
+     "color": "#C0C0C0"
     },
     {
-     "hora": "21:55",
+     "hora": "21:37",
      "real": "",
-     "nro": "WJ 3167",
+     "nro": "WJ 3177",
      "aerolinea": "JetSMART",
-     "ciudad": "Aeroparque",
+     "ciudad": "Ezeiza",
      "estado": "",
      "color": "#C0C0C0"
     }
    ],
    "partidas": [
     {
-     "hora": "07:52",
-     "real": "",
-     "nro": "WJ 3504",
-     "aerolinea": "JetSMART",
-     "ciudad": "Salta",
-     "estado": "Despegado",
-     "color": "#008000"
-    },
-    {
      "hora": "08:10",
-     "real": "08:45",
+     "real": "07:44",
      "nro": "AR 1984",
      "aerolinea": "Aerolíneas Argentinas",
      "ciudad": "Trelew",
@@ -188,8 +161,8 @@
      "color": "#008000"
     },
     {
-     "hora": "09:10",
-     "real": "09:21",
+     "hora": "09:05",
+     "real": "09:08",
      "nro": "AR 1637",
      "aerolinea": "Aerolíneas Argentinas",
      "ciudad": "Aeroparque",
@@ -197,137 +170,128 @@
      "color": "#008000"
     },
     {
-     "hora": "09:55",
-     "real": "09:53",
-     "nro": "AR 1639",
-     "aerolinea": "Aerolíneas Argentinas",
+     "hora": "09:47",
+     "real": "10:09",
+     "nro": "WJ 3174",
+     "aerolinea": "JetSMART",
      "ciudad": "Aeroparque",
      "estado": "Despegado",
      "color": "#008000"
     },
     {
-     "hora": "10:30",
-     "real": "10:15",
+     "hora": "09:55",
+     "real": "",
+     "nro": "AR 1639",
+     "aerolinea": "Aerolíneas Argentinas",
+     "ciudad": "Ezeiza",
+     "estado": "Cerrado",
+     "color": "#FF0000"
+    },
+    {
+     "hora": "11:25",
+     "real": "",
      "nro": "AR 1641",
      "aerolinea": "Aerolíneas Argentinas",
      "ciudad": "Aeroparque",
-     "estado": "Despegado",
-     "color": "#008000"
+     "estado": "Pre Embarque",
+     "color": "#C36419"
     },
     {
-     "hora": "11:39",
-     "real": "11:34",
+     "hora": "11:56",
+     "real": "",
+     "nro": "WJ 3176",
+     "aerolinea": "JetSMART",
+     "ciudad": "Ezeiza",
+     "estado": "En Horario",
+     "color": "#C0C0C0"
+    },
+    {
+     "hora": "12:58",
+     "real": "",
      "nro": "WJ 3162",
      "aerolinea": "JetSMART",
-     "ciudad": "Aeroparque",
-     "estado": "Despegado",
-     "color": "#008000"
+     "ciudad": "Ezeiza",
+     "estado": "En Horario",
+     "color": "#C0C0C0"
     },
     {
-     "hora": "13:10",
-     "real": "12:59",
+     "hora": "13:25",
+     "real": "",
      "nro": "AR 1431",
      "aerolinea": "Aerolíneas Argentinas",
      "ciudad": "Mendoza",
-     "estado": "Despegado",
-     "color": "#008000"
+     "estado": "En Horario",
+     "color": "#C0C0C0"
     },
     {
-     "hora": "13:35",
-     "real": "13:58",
-     "nro": "WJ 3924",
-     "aerolinea": "JetSMART",
-     "ciudad": "Aeroparque",
-     "estado": "Despegado",
-     "color": "#008000"
-    },
-    {
-     "hora": "14:05",
-     "real": "14:14",
+     "hora": "14:15",
+     "real": "",
      "nro": "AR 1573",
      "aerolinea": "Aerolíneas Argentinas",
      "ciudad": "Córdoba",
-     "estado": "Despegado",
-     "color": "#008000"
+     "estado": "En Horario",
+     "color": "#C0C0C0"
     },
     {
      "hora": "15:00",
-     "real": "14:51",
+     "real": "",
      "nro": "AR 1643",
      "aerolinea": "Aerolíneas Argentinas",
      "ciudad": "Aeroparque",
-     "estado": "Despegado",
-     "color": "#008000"
+     "estado": "En Horario",
+     "color": "#C0C0C0"
     },
     {
-     "hora": "16:05",
-     "real": "16:01",
+     "hora": "16:15",
+     "real": "16:27",
      "nro": "AR 1430",
      "aerolinea": "Aerolíneas Argentinas",
      "ciudad": "Comodoro Rivadavia",
-     "estado": "Despegado",
-     "color": "#008000"
+     "estado": "Estima",
+     "color": "#C36419"
     },
     {
-     "hora": "16:45",
-     "real": "16:48",
-     "nro": "WJ 3174",
-     "aerolinea": "JetSMART",
-     "ciudad": "Ezeiza",
-     "estado": "Despegado",
-     "color": "#008000"
-    },
-    {
-     "hora": "16:55",
+     "hora": "18:35",
      "real": "",
      "nro": "AR 1647",
      "aerolinea": "Aerolíneas Argentinas",
      "ciudad": "Aeroparque",
-     "estado": "Despegado",
-     "color": "#008000"
+     "estado": "En Horario",
+     "color": "#C0C0C0"
     },
     {
-     "hora": "19:35",
-     "real": "19:57",
-     "nro": "AR 1649",
-     "aerolinea": "Aerolíneas Argentinas",
-     "ciudad": "Ezeiza",
-     "estado": "Despegado",
-     "color": "#008000"
-    },
-    {
-     "hora": "20:07",
-     "real": "20:10",
-     "nro": "WJ 3172",
+     "hora": "19:09",
+     "real": "",
+     "nro": "WJ 3502",
      "aerolinea": "JetSMART",
-     "ciudad": "Aeroparque",
-     "estado": "Despegado",
-     "color": "#008000"
+     "ciudad": "Salta",
+     "estado": "En Horario",
+     "color": "#C0C0C0"
     },
     {
-     "hora": "20:35",
-     "real": "20:37",
+     "hora": "20:25",
+     "real": "",
      "nro": "AR 1651",
      "aerolinea": "Aerolíneas Argentinas",
      "ciudad": "Aeroparque",
-     "estado": "Despegado",
-     "color": "#008000"
+     "estado": "En Horario",
+     "color": "#C0C0C0"
     },
     {
-     "hora": "21:35",
-     "real": "23:00",
+     "hora": "21:45",
+     "real": "",
      "nro": "AR 1633",
      "aerolinea": "Aerolíneas Argentinas",
      "ciudad": "Aeroparque",
-     "estado": "Demorado",
-     "color": "#FB671E"
+     "estado": "En Horario",
+     "color": "#C0C0C0"
     },
     {
-     "hora": "22:40",
+     "hora": "22:24",
      "real": "",
-     "nro": "WJ 3168",
+     "nro": "WJ 3178",
      "aerolinea": "JetSMART",
-     "ciudad": "Ezeiza",
+     "ciudad": "Aeroparque",
      "estado": "En Horario",
      "color": "#C0C0C0"
     }
@@ -338,16 +302,16 @@
    "arribos": [
     {
      "hora": "07:00",
-     "real": "06:48",
+     "real": "06:41",
      "nro": "AR 1662",
      "aerolinea": "Aerolíneas Argentinas",
-     "ciudad": "Aeroparque",
+     "ciudad": "Ezeiza",
      "estado": "Aterrizado",
      "color": "#008000"
     },
     {
-     "hora": "07:55",
-     "real": "07:38",
+     "hora": "08:00",
+     "real": "07:56",
      "nro": "AR 1694",
      "aerolinea": "Aerolíneas Argentinas",
      "ciudad": "Aeroparque",
@@ -355,8 +319,17 @@
      "color": "#008000"
     },
     {
-     "hora": "09:00",
-     "real": "08:35",
+     "hora": "08:21",
+     "real": "08:22",
+     "nro": "WJ 3039",
+     "aerolinea": "JetSMART",
+     "ciudad": "Ezeiza",
+     "estado": "Aterrizado",
+     "color": "#008000"
+    },
+    {
+     "hora": "09:10",
+     "real": "08:52",
      "nro": "AR 1668",
      "aerolinea": "Aerolíneas Argentinas",
      "ciudad": "Ezeiza",
@@ -365,7 +338,7 @@
     },
     {
      "hora": "10:10",
-     "real": "09:42",
+     "real": "10:06",
      "nro": "AR 1670",
      "aerolinea": "Aerolíneas Argentinas",
      "ciudad": "Aeroparque",
@@ -373,145 +346,154 @@
      "color": "#008000"
     },
     {
-     "hora": "10:26",
-     "real": "10:06",
-     "nro": "WJ 3041",
-     "aerolinea": "JetSMART",
-     "ciudad": "Ezeiza",
-     "estado": "Aterrizado",
-     "color": "#008000"
-    },
-    {
-     "hora": "11:10",
-     "real": "10:56",
+     "hora": "11:05",
+     "real": "",
      "nro": "AR 1695",
      "aerolinea": "Aerolíneas Argentinas",
      "ciudad": "El Calafate",
-     "estado": "Aterrizado",
-     "color": "#008000"
+     "estado": "",
+     "color": "#C0C0C0"
     },
     {
-     "hora": "12:21",
-     "real": "12:09",
-     "nro": "WJ 3037",
-     "aerolinea": "JetSMART",
-     "ciudad": "Ezeiza",
-     "estado": "Aterrizado",
-     "color": "#008000"
+     "hora": "12:15",
+     "real": "",
+     "nro": "O4 641",
+     "aerolinea": "Andes",
+     "ciudad": "Rosario",
+     "estado": "Estima",
+     "color": "#C36419"
     },
     {
-     "hora": "12:40",
-     "real": "12:31",
-     "nro": "AR 1674",
-     "aerolinea": "Aerolíneas Argentinas",
-     "ciudad": "Aeroparque",
-     "estado": "Aterrizado",
-     "color": "#008000"
+     "hora": "12:20",
+     "real": "",
+     "nro": "5U 500",
+     "aerolinea": "Lade",
+     "ciudad": "Bahía Blanca",
+     "estado": "",
+     "color": "#C0C0C0"
+    },
+    {
+     "hora": "13:30",
+     "real": "",
+     "nro": "LA 1260",
+     "aerolinea": "LATAM",
+     "ciudad": "Santiago de Chile",
+     "estado": "",
+     "color": "#C0C0C0"
     },
     {
      "hora": "14:40",
-     "real": "14:43",
-     "nro": "AR 1680",
+     "real": "",
+     "nro": "AR 1676",
      "aerolinea": "Aerolíneas Argentinas",
      "ciudad": "Aeroparque",
-     "estado": "Aterrizado",
-     "color": "#008000"
+     "estado": "",
+     "color": "#C0C0C0"
     },
     {
-     "hora": "15:40",
-     "real": "15:53",
-     "nro": "AR 1554",
-     "aerolinea": "Aerolíneas Argentinas",
-     "ciudad": "Córdoba",
-     "estado": "Aterrizado",
-     "color": "#008000"
+     "hora": "16:56",
+     "real": "",
+     "nro": "WJ 3057",
+     "aerolinea": "JetSMART",
+     "ciudad": "Ezeiza",
+     "estado": "",
+     "color": "#C0C0C0"
     },
     {
-     "hora": "16:15",
-     "real": "16:03",
-     "nro": "O4 680",
-     "aerolinea": "Andes",
-     "ciudad": "Santiago de Chile",
-     "estado": "Aterrizado",
-     "color": "#008000"
-    },
-    {
-     "hora": "17:15",
-     "real": "17:23",
+     "hora": "17:30",
+     "real": "",
      "nro": "AR 1672",
      "aerolinea": "Aerolíneas Argentinas",
      "ciudad": "Aeroparque",
-     "estado": "Aterrizado",
-     "color": "#008000"
+     "estado": "",
+     "color": "#C0C0C0"
     },
     {
-     "hora": "18:22",
-     "real": "18:15",
-     "nro": "WJ 3043",
-     "aerolinea": "JetSMART",
-     "ciudad": "Ezeiza",
-     "estado": "Aterrizado",
-     "color": "#008000"
+     "hora": "17:40",
+     "real": "",
+     "nro": "O4 681",
+     "aerolinea": "Andes",
+     "ciudad": "Santiago de Chile",
+     "estado": "",
+     "color": "#C0C0C0"
+    },
+    {
+     "hora": "18:20",
+     "real": "",
+     "nro": "H2 541",
+     "aerolinea": "SKY",
+     "ciudad": "Santiago de Chile",
+     "estado": "",
+     "color": "#C0C0C0"
+    },
+    {
+     "hora": "18:40",
+     "real": "",
+     "nro": "AR 1707",
+     "aerolinea": "Aerolíneas Argentinas",
+     "ciudad": "Mendoza",
+     "estado": "",
+     "color": "#C0C0C0"
     },
     {
      "hora": "19:40",
-     "real": "19:37",
+     "real": "",
      "nro": "AR 1684",
      "aerolinea": "Aerolíneas Argentinas",
      "ciudad": "Aeroparque",
-     "estado": "Aterrizado",
-     "color": "#008000"
-    },
-    {
-     "hora": "20:11",
-     "real": "",
-     "nro": "WJ 3049",
-     "aerolinea": "JetSMART",
-     "ciudad": "Aeroparque",
-     "estado": "Cancelado",
-     "color": "#FB671E"
+     "estado": "",
+     "color": "#C0C0C0"
     },
     {
      "hora": "21:00",
      "real": "",
      "nro": "AR 1686",
      "aerolinea": "Aerolíneas Argentinas",
-     "ciudad": "Aeroparque",
-     "estado": "Demorado",
-     "color": "#FB671E"
+     "ciudad": "Ezeiza",
+     "estado": "",
+     "color": "#C0C0C0"
     },
     {
-     "hora": "21:10",
-     "real": "21:00",
-     "nro": "WJ 3053",
+     "hora": "21:11",
+     "real": "",
+     "nro": "WJ 3035",
      "aerolinea": "JetSMART",
-     "ciudad": "Ezeiza",
-     "estado": "Estima",
-     "color": "#C36419"
+     "ciudad": "Aeroparque",
+     "estado": "",
+     "color": "#C0C0C0"
     },
     {
      "hora": "22:00",
-     "real": "22:01",
+     "real": "",
      "nro": "AR 1690",
      "aerolinea": "Aerolíneas Argentinas",
      "ciudad": "Aeroparque",
-     "estado": "Estima",
-     "color": "#C36419"
+     "estado": "",
+     "color": "#C0C0C0"
+    },
+    {
+     "hora": "22:01",
+     "real": "",
+     "nro": "WJ 3051",
+     "aerolinea": "JetSMART",
+     "ciudad": "Aeroparque",
+     "estado": "",
+     "color": "#C0C0C0"
     }
    ],
    "partidas": [
     {
      "hora": "07:50",
-     "real": "08:01",
-     "nro": "AR 1663",
+     "real": "07:43",
+     "nro": "AR 1706",
      "aerolinea": "Aerolíneas Argentinas",
-     "ciudad": "Aeroparque",
+     "ciudad": "Mendoza",
      "estado": "Despegado",
      "color": "#008000"
     },
     {
      "hora": "08:50",
-     "real": "08:44",
+     "real": "09:02",
      "nro": "AR 1694",
      "aerolinea": "Aerolíneas Argentinas",
      "ciudad": "El Calafate",
@@ -519,8 +501,17 @@
      "color": "#008000"
     },
     {
-     "hora": "09:50",
-     "real": "09:45",
+     "hora": "09:06",
+     "real": "09:25",
+     "nro": "WJ 3040",
+     "aerolinea": "JetSMART",
+     "ciudad": "Aeroparque",
+     "estado": "Despegado",
+     "color": "#008000"
+    },
+    {
+     "hora": "10:00",
+     "real": "10:20",
      "nro": "AR 1669",
      "aerolinea": "Aerolíneas Argentinas",
      "ciudad": "Aeroparque",
@@ -529,93 +520,84 @@
     },
     {
      "hora": "11:00",
-     "real": "10:58",
+     "real": "",
      "nro": "AR 1671",
      "aerolinea": "Aerolíneas Argentinas",
      "ciudad": "Aeroparque",
-     "estado": "Despegado",
-     "color": "#008000"
-    },
-    {
-     "hora": "11:11",
-     "real": "11:12",
-     "nro": "WJ 3042",
-     "aerolinea": "JetSMART",
-     "ciudad": "Aeroparque",
-     "estado": "Despegado",
-     "color": "#008000"
+     "estado": "Pre Embarque",
+     "color": "#C36419"
     },
     {
      "hora": "12:00",
-     "real": "12:19",
+     "real": "",
      "nro": "AR 1665",
      "aerolinea": "Aerolíneas Argentinas",
-     "ciudad": "Aeroparque",
-     "estado": "Despegado",
-     "color": "#008000"
+     "ciudad": "Ezeiza",
+     "estado": "En Horario",
+     "color": "#C0C0C0"
     },
     {
-     "hora": "12:58",
-     "real": "13:06",
-     "nro": "WJ 3038",
-     "aerolinea": "JetSMART",
-     "ciudad": "Aeroparque",
-     "estado": "Despegado",
-     "color": "#008000"
+     "hora": "13:00",
+     "real": "",
+     "nro": "5U 501",
+     "aerolinea": "Lade",
+     "ciudad": "Bahía Blanca",
+     "estado": "En Horario",
+     "color": "#C0C0C0"
     },
     {
-     "hora": "13:45",
-     "real": "13:43",
-     "nro": "AR 1555",
-     "aerolinea": "Aerolíneas Argentinas",
-     "ciudad": "Córdoba",
-     "estado": "Despegado",
-     "color": "#008000"
+     "hora": "13:10",
+     "real": "",
+     "nro": "O4 680",
+     "aerolinea": "Andes",
+     "ciudad": "Santiago de Chile",
+     "estado": "En Horario",
+     "color": "#C0C0C0"
     },
     {
      "hora": "15:30",
-     "real": "16:26",
-     "nro": "AR 1681",
+     "real": "",
+     "nro": "AR 1677",
      "aerolinea": "Aerolíneas Argentinas",
      "ciudad": "Aeroparque",
-     "estado": "Despegado",
-     "color": "#008000"
+     "estado": "En Horario",
+     "color": "#C0C0C0"
     },
     {
-     "hora": "16:30",
-     "real": "17:07",
-     "nro": "AR 1675",
-     "aerolinea": "Aerolíneas Argentinas",
+     "hora": "17:41",
+     "real": "",
+     "nro": "WJ 3058",
+     "aerolinea": "JetSMART",
      "ciudad": "Aeroparque",
-     "estado": "Despegado",
-     "color": "#008000"
+     "estado": "En Horario",
+     "color": "#C0C0C0"
     },
     {
-     "hora": "17:10",
-     "real": "16:58",
-     "nro": "O4 681",
-     "aerolinea": "Andes",
-     "ciudad": "Antofagasta",
-     "estado": "Despegado",
-     "color": "#008000"
-    },
-    {
-     "hora": "18:05",
-     "real": "18:40",
+     "hora": "18:20",
+     "real": "",
      "nro": "AR 1673",
      "aerolinea": "Aerolíneas Argentinas",
      "ciudad": "Ezeiza",
-     "estado": "Despegado",
-     "color": "#008000"
+     "estado": "En Horario",
+     "color": "#C0C0C0"
     },
     {
-     "hora": "19:07",
-     "real": "19:18",
-     "nro": "WJ 3044",
-     "aerolinea": "JetSMART",
+     "hora": "19:20",
+     "real": "",
+     "nro": "H2 542",
+     "aerolinea": "SKY",
+     "ciudad": "Santiago de Chile",
+     "estado": "En Horario",
+     "color": "#C0C0C0"
+    },
+    {
+     "hora": "19:30",
+     "real": "",
+     "nro": "AR 1679",
+     "aerolinea": "Aerolíneas Argentinas",
      "ciudad": "Aeroparque",
-     "estado": "Despegado",
-     "color": "#008000"
+     "estado": "En Horario",
+     "color": "#C0C0C0"
     },
     {
      "hora": "20:30",
@@ -623,42 +605,42 @@
      "nro": "AR 1685",
      "aerolinea": "Aerolíneas Argentinas",
      "ciudad": "Aeroparque",
-     "estado": "Cerrado",
-     "color": "#FF0000"
+     "estado": "En Horario",
+     "color": "#C0C0C0"
     },
     {
-     "hora": "20:57",
+     "hora": "21:46",
      "real": "",
-     "nro": "WJ 3050",
+     "nro": "WJ 3036",
      "aerolinea": "JetSMART",
      "ciudad": "Aeroparque",
-     "estado": "Cancelado",
-     "color": "#FB671E"
-    },
-    {
-     "hora": "21:48",
-     "real": "",
-     "nro": "WJ 3054",
-     "aerolinea": "JetSMART",
-     "ciudad": "Aeroparque",
-     "estado": "Pre Embarque",
-     "color": "#C36419"
+     "estado": "En Horario",
+     "color": "#C0C0C0"
     },
     {
      "hora": "21:50",
-     "real": "22:40",
+     "real": "",
      "nro": "AR 1687",
      "aerolinea": "Aerolíneas Argentinas",
+     "ciudad": "Aeroparque",
+     "estado": "En Horario",
+     "color": "#C0C0C0"
+    },
+    {
+     "hora": "22:40",
+     "real": "",
+     "nro": "WJ 3052",
+     "aerolinea": "JetSMART",
      "ciudad": "Ezeiza",
-     "estado": "Demorado",
-     "color": "#FB671E"
+     "estado": "En Horario",
+     "color": "#C0C0C0"
     },
     {
      "hora": "22:50",
      "real": "",
      "nro": "AR 1691",
      "aerolinea": "Aerolíneas Argentinas",
-     "ciudad": "Aeroparque",
+     "ciudad": "Ezeiza",
      "estado": "En Horario",
      "color": "#C0C0C0"
     }
@@ -669,7 +651,7 @@
    "arribos": [
     {
      "hora": "01:40",
-     "real": "01:30",
+     "real": "01:36",
      "nro": "AR 1836",
      "aerolinea": "Aerolíneas Argentinas",
      "ciudad": "Aeroparque",
@@ -678,7 +660,7 @@
     },
     {
      "hora": "07:50",
-     "real": "07:31",
+     "real": "07:25",
      "nro": "AR 1822",
      "aerolinea": "Aerolíneas Argentinas",
      "ciudad": "Aeroparque",
@@ -686,17 +668,8 @@
      "color": "#008000"
     },
     {
-     "hora": "10:20",
-     "real": "09:52",
-     "nro": "AR 1824",
-     "aerolinea": "Aerolíneas Argentinas",
-     "ciudad": "Ezeiza",
-     "estado": "Aterrizado",
-     "color": "#008000"
-    },
-    {
-     "hora": "16:42",
-     "real": "17:01",
+     "hora": "09:00",
+     "real": "08:40",
      "nro": "WJ 3031",
      "aerolinea": "JetSMART",
      "ciudad": "Aeroparque",
@@ -704,37 +677,37 @@
      "color": "#008000"
     },
     {
-     "hora": "17:35",
-     "real": "17:11",
+     "hora": "10:55",
+     "real": "",
+     "nro": "AR 1824",
+     "aerolinea": "Aerolíneas Argentinas",
+     "ciudad": "Aeroparque",
+     "estado": "",
+     "color": "#C0C0C0"
+    },
+    {
+     "hora": "17:45",
+     "real": "",
      "nro": "AR 1430",
      "aerolinea": "Aerolíneas Argentinas",
      "ciudad": "Neuquén",
-     "estado": "Aterrizado",
-     "color": "#008000"
+     "estado": "",
+     "color": "#C0C0C0"
     },
     {
-     "hora": "18:40",
-     "real": "17:32",
-     "nro": "5U 403",
-     "aerolinea": "Lade",
-     "ciudad": "Ushuaia",
-     "estado": "Aterrizado",
-     "color": "#008000"
-    },
-    {
-     "hora": "19:45",
-     "real": "21:10",
+     "hora": "19:30",
+     "real": "",
      "nro": "AR 1834",
      "aerolinea": "Aerolíneas Argentinas",
-     "ciudad": "Ezeiza",
-     "estado": "Demorado",
-     "color": "#FB671E"
+     "ciudad": "Aeroparque",
+     "estado": "",
+     "color": "#C0C0C0"
     }
    ],
    "partidas": [
     {
      "hora": "02:45",
-     "real": "02:38",
+     "real": "03:07",
      "nro": "AR 1837",
      "aerolinea": "Aerolíneas Argentinas",
      "ciudad": "Aeroparque",
@@ -742,17 +715,8 @@
      "color": "#008000"
     },
     {
-     "hora": "08:00",
-     "real": "08:04",
-     "nro": "5U 402",
-     "aerolinea": "Lade",
-     "ciudad": "Ushuaia",
-     "estado": "Despegado",
-     "color": "#008000"
-    },
-    {
-     "hora": "08:40",
-     "real": "08:29",
+     "hora": "08:30",
+     "real": "08:45",
      "nro": "AR 1823",
      "aerolinea": "Aerolíneas Argentinas",
      "ciudad": "Aeroparque",
@@ -760,17 +724,8 @@
      "color": "#008000"
     },
     {
-     "hora": "11:00",
-     "real": "10:56",
-     "nro": "AR 1431",
-     "aerolinea": "Aerolíneas Argentinas",
-     "ciudad": "Neuquén",
-     "estado": "Despegado",
-     "color": "#008000"
-    },
-    {
-     "hora": "17:15",
-     "real": "17:55",
+     "hora": "09:33",
+     "real": "09:50",
      "nro": "WJ 3032",
      "aerolinea": "JetSMART",
      "ciudad": "Aeroparque",
@@ -778,22 +733,31 @@
      "color": "#008000"
     },
     {
-     "hora": "18:25",
-     "real": "18:11",
-     "nro": "AR 1833",
+     "hora": "11:25",
+     "real": "",
+     "nro": "AR 1431",
      "aerolinea": "Aerolíneas Argentinas",
-     "ciudad": "Aeroparque",
-     "estado": "Despegado",
-     "color": "#008000"
+     "ciudad": "Neuquén",
+     "estado": "Pre Embarque",
+     "color": "#C36419"
     },
     {
-     "hora": "20:25",
-     "real": "21:55",
+     "hora": "18:30",
+     "real": "",
+     "nro": "AR 1833",
+     "aerolinea": "Aerolíneas Argentinas",
+     "ciudad": "Ezeiza",
+     "estado": "En Horario",
+     "color": "#C0C0C0"
+    },
+    {
+     "hora": "20:15",
+     "real": "",
      "nro": "AR 1835",
      "aerolinea": "Aerolíneas Argentinas",
      "ciudad": "Aeroparque",
-     "estado": "Pre Embarque",
-     "color": "#C36419"
+     "estado": "En Horario",
+     "color": "#C0C0C0"
     }
    ]
   },
@@ -801,37 +765,37 @@
    "nombre": "Río Gallegos",
    "arribos": [
     {
-     "hora": "01:20",
-     "real": "01:07",
+     "hora": "03:10",
+     "real": "02:46",
      "nro": "AR 1862",
+     "aerolinea": "Aerolíneas Argentinas",
+     "ciudad": "Aeroparque",
+     "estado": "Aterrizado",
+     "color": "#008000"
+    },
+    {
+     "hora": "09:10",
+     "real": "08:41",
+     "nro": "AR 1856",
      "aerolinea": "Aerolíneas Argentinas",
      "ciudad": "Ezeiza",
      "estado": "Aterrizado",
      "color": "#008000"
     },
     {
-     "hora": "11:10",
-     "real": "10:38",
-     "nro": "5U 402",
+     "hora": "13:20",
+     "real": "",
+     "nro": "5U 907",
      "aerolinea": "Lade",
-     "ciudad": "Perito Moreno",
-     "estado": "Aterrizado",
-     "color": "#008000"
-    },
-    {
-     "hora": "14:50",
-     "real": "14:28",
-     "nro": "5U 403",
-     "aerolinea": "Lade",
-     "ciudad": "Ushuaia",
-     "estado": "Aterrizado",
-     "color": "#008000"
+     "ciudad": "Rio Grande",
+     "estado": "",
+     "color": "#C0C0C0"
     }
    ],
    "partidas": [
     {
-     "hora": "02:10",
-     "real": "02:24",
+     "hora": "04:00",
+     "real": "04:07",
      "nro": "AR 1863",
      "aerolinea": "Aerolíneas Argentinas",
      "ciudad": "Aeroparque",
@@ -839,20 +803,20 @@
      "color": "#008000"
     },
     {
-     "hora": "11:50",
-     "real": "11:34",
-     "nro": "5U 402",
-     "aerolinea": "Lade",
-     "ciudad": "Ushuaia",
+     "hora": "10:00",
+     "real": "10:10",
+     "nro": "AR 1857",
+     "aerolinea": "Aerolíneas Argentinas",
+     "ciudad": "Aeroparque",
      "estado": "Despegado",
      "color": "#008000"
     },
     {
-     "hora": "15:30",
-     "real": "15:03",
-     "nro": "5U 403",
+     "hora": "10:00",
+     "real": "10:06",
+     "nro": "5U 906",
      "aerolinea": "Lade",
-     "ciudad": "Perito Moreno",
+     "ciudad": "Rio Grande",
      "estado": "Despegado",
      "color": "#008000"
     }
@@ -863,23 +827,41 @@
    "arribos": [
     {
      "hora": "02:20",
-     "real": "02:07",
+     "real": "01:55",
      "nro": "AR 1866",
      "aerolinea": "Aerolíneas Argentinas",
      "ciudad": "Aeroparque",
      "estado": "Aterrizado",
      "color": "#008000"
+    },
+    {
+     "hora": "11:20",
+     "real": "",
+     "nro": "5U 906",
+     "aerolinea": "Lade",
+     "ciudad": "Rio Gallegos",
+     "estado": "",
+     "color": "#C0C0C0"
     }
    ],
    "partidas": [
     {
      "hora": "03:10",
-     "real": "03:21",
+     "real": "04:02",
      "nro": "AR 1867",
      "aerolinea": "Aerolíneas Argentinas",
      "ciudad": "Aeroparque",
      "estado": "Despegado",
      "color": "#008000"
+    },
+    {
+     "hora": "12:00",
+     "real": "",
+     "nro": "5U 907",
+     "aerolinea": "Lade",
+     "ciudad": "Rio Gallegos",
+     "estado": "En Horario",
+     "color": "#C0C0C0"
     }
    ]
   },
@@ -887,131 +869,239 @@
    "nombre": "Ushuaia",
    "arribos": [
     {
+     "hora": "08:40",
+     "real": "09:30",
+     "nro": "G3 7573",
+     "aerolinea": "GOL",
+     "ciudad": "El Calafate",
+     "estado": "Aterrizado",
+     "color": "#008000"
+    },
+    {
+     "hora": "09:40",
+     "real": "09:48",
+     "nro": "AR 1882",
+     "aerolinea": "Aerolíneas Argentinas",
+     "ciudad": "Buenos Aires",
+     "estado": "Aterrizado",
+     "color": "#008000"
+    },
+    {
+     "hora": "10:42",
+     "real": "10:29",
+     "nro": "WJ* 3203",
+     "aerolinea": "Jetsmart Argentina",
+     "ciudad": "Buenos Aires",
+     "estado": "En horario",
+     "color": "#777777"
+    },
+    {
+     "hora": "11:35",
+     "real": "12:15",
+     "nro": "AR 1952",
+     "aerolinea": "Aerolíneas Argentinas",
+     "ciudad": "Buenos Aires",
+     "estado": "Demorado",
+     "color": "#c0392b"
+    },
+    {
      "hora": "13:30",
-     "real": "13:35",
+     "real": "",
      "nro": "AR 1956",
      "aerolinea": "Aerolíneas Argentinas",
      "ciudad": "Buenos Aires",
-     "estado": "Aterrizado",
-     "color": "#008000"
+     "estado": "En horario",
+     "color": "#777777"
     },
     {
-     "hora": "14:30",
-     "real": "14:09",
-     "nro": "AR 1886",
+     "hora": "14:20",
+     "real": "",
+     "nro": "AR 1960",
      "aerolinea": "Aerolíneas Argentinas",
      "ciudad": "Buenos Aires",
-     "estado": "Aterrizado",
-     "color": "#008000"
+     "estado": "En horario",
+     "color": "#777777"
     },
     {
-     "hora": "15:30",
-     "real": "15:27",
-     "nro": "AR 1884",
+     "hora": "15:20",
+     "real": "",
+     "nro": "AR 1880",
      "aerolinea": "Aerolíneas Argentinas",
      "ciudad": "Buenos Aires",
-     "estado": "Aterrizado",
-     "color": "#008000"
+     "estado": "En horario",
+     "color": "#777777"
     },
     {
-     "hora": "16:40",
-     "real": "16:45",
+     "hora": "16:20",
+     "real": "",
      "nro": "AR 1894",
      "aerolinea": "Aerolíneas Argentinas",
      "ciudad": "El Calafate",
-     "estado": "Aterrizado",
-     "color": "#008000"
+     "estado": "En horario",
+     "color": "#777777"
     },
     {
-     "hora": "17:40",
-     "real": "18:04",
+     "hora": "17:20",
+     "real": "",
      "nro": "AR 1896",
      "aerolinea": "Aerolíneas Argentinas",
      "ciudad": "El Calafate",
-     "estado": "Aterrizado",
-     "color": "#008000"
+     "estado": "En horario",
+     "color": "#777777"
     },
     {
-     "hora": "18:40",
-     "real": "18:32",
+     "hora": "18:20",
+     "real": "",
+     "nro": "AR 1898",
+     "aerolinea": "Aerolíneas Argentinas",
+     "ciudad": "El Calafate",
+     "estado": "En horario",
+     "color": "#777777"
+    },
+    {
+     "hora": "19:15",
+     "real": "",
+     "nro": "AR 1892",
+     "aerolinea": "Aerolíneas Argentinas",
+     "ciudad": "Trelew",
+     "estado": "En horario",
+     "color": "#777777"
+    },
+    {
+     "hora": "20:05",
+     "real": "",
+     "nro": "AR 1888",
+     "aerolinea": "Aerolíneas Argentinas",
+     "ciudad": "Buenos Aires",
+     "estado": "En horario",
+     "color": "#777777"
+    },
+    {
+     "hora": "21:05",
+     "real": "",
      "nro": "AR 1890",
      "aerolinea": "Aerolíneas Argentinas",
      "ciudad": "Buenos Aires",
-     "estado": "Aterrizado",
-     "color": "#008000"
-    },
-    {
-     "hora": "20:37",
-     "real": "20:33",
-     "nro": "WJ* 3201",
-     "aerolinea": "Jetsmart Argentina",
-     "ciudad": "Buenos Aires",
-     "estado": "Aterrizado",
-     "color": "#008000"
+     "estado": "En horario",
+     "color": "#777777"
     }
    ],
    "partidas": [
     {
-     "hora": "14:20",
-     "real": "14:52",
-     "nro": "AR 1957",
-     "aerolinea": "Aerolíneas Argentinas",
-     "ciudad": "Buenos Aires",
-     "estado": "Despegado",
-     "color": "#008000"
+     "hora": "10:10",
+     "real": "10:00",
+     "nro": "G3 7573",
+     "aerolinea": "GOL",
+     "ciudad": "São Paulo",
+     "estado": "Embarcando",
+     "color": "#e07a1f"
     },
     {
-     "hora": "15:20",
-     "real": "15:16",
-     "nro": "AR 1897",
+     "hora": "10:20",
+     "real": "",
+     "nro": "AR 1895",
      "aerolinea": "Aerolíneas Argentinas",
      "ciudad": "El Calafate",
-     "estado": "Despegado",
-     "color": "#008000"
+     "estado": "Embarcando",
+     "color": "#e07a1f"
     },
     {
-     "hora": "16:20",
-     "real": "16:42",
-     "nro": "AR 1885",
-     "aerolinea": "Aerolíneas Argentinas",
-     "ciudad": "Buenos Aires",
-     "estado": "Despegado",
-     "color": "#008000"
-    },
-    {
-     "hora": "17:30",
-     "real": "17:53",
-     "nro": "AR 1879",
-     "aerolinea": "Aerolíneas Argentinas",
-     "ciudad": "Buenos Aires",
-     "estado": "Despegado",
-     "color": "#008000"
-    },
-    {
-     "hora": "18:30",
-     "real": "19:08",
-     "nro": "AR 1887",
-     "aerolinea": "Aerolíneas Argentinas",
-     "ciudad": "Buenos Aires",
-     "estado": "Despegado",
-     "color": "#008000"
-    },
-    {
-     "hora": "19:30",
-     "real": "19:42",
-     "nro": "AR 1871",
-     "aerolinea": "Aerolíneas Argentinas",
-     "ciudad": "Buenos Aires",
-     "estado": "Despegado",
-     "color": "#008000"
-    },
-    {
-     "hora": "21:22",
+     "hora": "11:22",
      "real": "",
-     "nro": "WJ* 3202",
+     "nro": "WJ* 3204",
      "aerolinea": "Jetsmart Argentina",
      "ciudad": "Buenos Aires",
      "estado": "Pre Embarque",
+     "color": "#777777"
+    },
+    {
+     "hora": "13:05",
+     "real": "",
+     "nro": "AR 1953",
+     "aerolinea": "Aerolíneas Argentinas",
+     "ciudad": "Buenos Aires",
+     "estado": "En horario",
+     "color": "#777777"
+    },
+    {
+     "hora": "14:20",
+     "real": "",
+     "nro": "AR 1957",
+     "aerolinea": "Aerolíneas Argentinas",
+     "ciudad": "Buenos Aires",
+     "estado": "En horario",
+     "color": "#777777"
+    },
+    {
+     "hora": "15:10",
+     "real": "",
+     "nro": "AR 1961",
+     "aerolinea": "Aerolíneas Argentinas",
+     "ciudad": "Buenos Aires",
+     "estado": "En horario",
+     "color": "#777777"
+    },
+    {
+     "hora": "16:10",
+     "real": "",
+     "nro": "AR 1899",
+     "aerolinea": "Aerolíneas Argentinas",
+     "ciudad": "El Calafate",
+     "estado": "En horario",
+     "color": "#777777"
+    },
+    {
+     "hora": "17:10",
+     "real": "",
+     "nro": "AR 1883",
+     "aerolinea": "Aerolíneas Argentinas",
+     "ciudad": "Buenos Aires",
+     "estado": "En horario",
+     "color": "#777777"
+    },
+    {
+     "hora": "18:10",
+     "real": "",
+     "nro": "AR 1887",
+     "aerolinea": "Aerolíneas Argentinas",
+     "ciudad": "Buenos Aires",
+     "estado": "En horario",
+     "color": "#777777"
+    },
+    {
+     "hora": "19:10",
+     "real": "",
+     "nro": "AR 1881",
+     "aerolinea": "Aerolíneas Argentinas",
+     "ciudad": "Buenos Aires",
+     "estado": "En horario",
+     "color": "#777777"
+    },
+    {
+     "hora": "19:55",
+     "real": "",
+     "nro": "AR 1873",
+     "aerolinea": "Aerolíneas Argentinas",
+     "ciudad": "Buenos Aires",
+     "estado": "En horario",
+     "color": "#777777"
+    },
+    {
+     "hora": "20:55",
+     "real": "",
+     "nro": "AR 1889",
+     "aerolinea": "Aerolíneas Argentinas",
+     "ciudad": "Buenos Aires",
+     "estado": "En horario",
+     "color": "#777777"
+    },
+    {
+     "hora": "21:45",
+     "real": "",
+     "nro": "AR 1891",
+     "aerolinea": "Aerolíneas Argentinas",
+     "ciudad": "Buenos Aires",
+     "estado": "En horario",
      "color": "#777777"
     }
    ]
@@ -1020,96 +1110,168 @@
    "nombre": "El Calafate",
    "arribos": [
     {
-     "hora": "12:40",
-     "real": "12:32",
+     "hora": "10:40",
+     "real": "10:26",
+     "nro": "AR 1694",
+     "aerolinea": "Aerolíneas Argentinas",
+     "ciudad": "San Carlos de Bariloche",
+     "estado": "En horario",
+     "color": "#777777"
+    },
+    {
+     "hora": "11:40",
+     "real": "11:33",
      "nro": "AR 1895",
      "aerolinea": "Aerolíneas Argentinas",
      "ciudad": "Ushuaia",
-     "estado": "Aterrizado",
-     "color": "#008000"
+     "estado": "En horario",
+     "color": "#777777"
     },
     {
-     "hora": "14:30",
-     "real": "14:34",
+     "hora": "12:40",
+     "real": "13:05",
+     "nro": "AR 1842",
+     "aerolinea": "Aerolíneas Argentinas",
+     "ciudad": "Buenos Aires",
+     "estado": "Demorado",
+     "color": "#c0392b"
+    },
+    {
+     "hora": "14:10",
+     "real": "15:15",
      "nro": "AR 1894",
      "aerolinea": "Aerolíneas Argentinas",
      "ciudad": "Buenos Aires",
-     "estado": "Aterrizado",
-     "color": "#008000"
+     "estado": "Demorado",
+     "color": "#c0392b"
     },
     {
-     "hora": "15:30",
-     "real": "15:57",
+     "hora": "15:10",
+     "real": "",
      "nro": "AR 1896",
      "aerolinea": "Aerolíneas Argentinas",
      "ciudad": "Buenos Aires",
-     "estado": "Aterrizado",
-     "color": "#008000"
+     "estado": "En horario",
+     "color": "#777777"
     },
     {
-     "hora": "16:40",
-     "real": "16:14",
-     "nro": "AR 1897",
+     "hora": "16:10",
+     "real": "",
+     "nro": "AR 1898",
+     "aerolinea": "Aerolíneas Argentinas",
+     "ciudad": "Buenos Aires",
+     "estado": "En horario",
+     "color": "#777777"
+    },
+    {
+     "hora": "17:30",
+     "real": "",
+     "nro": "AR 1899",
      "aerolinea": "Aerolíneas Argentinas",
      "ciudad": "Ushuaia",
-     "estado": "Aterrizado",
-     "color": "#008000"
+     "estado": "En horario",
+     "color": "#777777"
     },
     {
-     "hora": "18:35",
-     "real": "18:28",
+     "hora": "19:35",
+     "real": "",
      "nro": "AR 1850",
      "aerolinea": "Aerolíneas Argentinas",
      "ciudad": "Buenos Aires",
-     "estado": "Aterrizado",
-     "color": "#008000"
+     "estado": "En horario",
+     "color": "#777777"
+    },
+    {
+     "hora": "19:50",
+     "real": "",
+     "nro": "WJ* 3213",
+     "aerolinea": "Jetsmart Argentina",
+     "ciudad": "Buenos Aires",
+     "estado": "En horario",
+     "color": "#777777"
     }
    ],
    "partidas": [
     {
-     "hora": "13:30",
-     "real": "13:34",
+     "hora": "11:30",
+     "real": "",
+     "nro": "AR 1841",
+     "aerolinea": "Aerolíneas Argentinas",
+     "ciudad": "Buenos Aires",
+     "estado": "En horario",
+     "color": "#777777"
+    },
+    {
+     "hora": "12:30",
+     "real": "",
      "nro": "AR 1895",
      "aerolinea": "Aerolíneas Argentinas",
      "ciudad": "Buenos Aires",
-     "estado": "Despegado",
-     "color": "#008000"
+     "estado": "En horario",
+     "color": "#777777"
     },
     {
-     "hora": "15:20",
-     "real": "15:41",
+     "hora": "13:30",
+     "real": "13:50",
+     "nro": "AR 1843",
+     "aerolinea": "Aerolíneas Argentinas",
+     "ciudad": "Buenos Aires",
+     "estado": "Demorado",
+     "color": "#c0392b"
+    },
+    {
+     "hora": "15:00",
+     "real": "16:06",
      "nro": "AR 1894",
      "aerolinea": "Aerolíneas Argentinas",
      "ciudad": "Ushuaia",
-     "estado": "Despegado",
-     "color": "#008000"
+     "estado": "Demorado",
+     "color": "#c0392b"
     },
     {
-     "hora": "16:20",
-     "real": "17:02",
+     "hora": "16:00",
+     "real": "",
      "nro": "AR 1896",
      "aerolinea": "Aerolíneas Argentinas",
      "ciudad": "Ushuaia",
-     "estado": "Despegado",
-     "color": "#008000"
+     "estado": "En horario",
+     "color": "#777777"
     },
     {
-     "hora": "17:30",
-     "real": "17:17",
-     "nro": "AR 1897",
+     "hora": "17:00",
+     "real": "",
+     "nro": "AR 1898",
+     "aerolinea": "Aerolíneas Argentinas",
+     "ciudad": "Ushuaia",
+     "estado": "En horario",
+     "color": "#777777"
+    },
+    {
+     "hora": "18:20",
+     "real": "",
+     "nro": "AR 1899",
      "aerolinea": "Aerolíneas Argentinas",
      "ciudad": "Buenos Aires",
-     "estado": "Despegado",
-     "color": "#008000"
+     "estado": "En horario",
+     "color": "#777777"
     },
     {
-     "hora": "19:25",
-     "real": "19:39",
+     "hora": "20:25",
+     "real": "",
      "nro": "AR 1851",
      "aerolinea": "Aerolíneas Argentinas",
      "ciudad": "Buenos Aires",
-     "estado": "Despegado",
-     "color": "#008000"
+     "estado": "En horario",
+     "color": "#777777"
+    },
+    {
+     "hora": "20:30",
+     "real": "",
+     "nro": "WJ* 3214",
+     "aerolinea": "Jetsmart Argentina",
+     "ciudad": "Buenos Aires",
+     "estado": "En horario",
+     "color": "#777777"
     }
    ]
   },
@@ -1117,18 +1279,9 @@
    "nombre": "Trelew",
    "arribos": [
     {
-     "hora": "06:15",
-     "real": "06:22",
+     "hora": "07:15",
+     "real": "06:59",
      "nro": "AR 1802",
-     "aerolinea": "Aerolíneas Argentinas",
-     "ciudad": "Buenos Aires",
-     "estado": "Aterrizado",
-     "color": "#008000"
-    },
-    {
-     "hora": "07:10",
-     "real": "07:17",
-     "nro": "AR 1892",
      "aerolinea": "Aerolíneas Argentinas",
      "ciudad": "Buenos Aires",
      "estado": "Aterrizado",
@@ -1140,62 +1293,53 @@
      "nro": "AR 1984",
      "aerolinea": "Aerolíneas Argentinas",
      "ciudad": "NEUQUEN",
-     "estado": "Aterrizado",
-     "color": "#008000"
+     "estado": "En horario",
+     "color": "#777777"
     },
     {
-     "hora": "14:10",
-     "real": "13:57",
+     "hora": "11:30",
+     "real": "11:45",
      "nro": "AR 1893",
      "aerolinea": "Aerolíneas Argentinas",
-     "ciudad": "El Calafate",
-     "estado": "Aterrizado",
-     "color": "#008000"
+     "ciudad": "Ushuaia",
+     "estado": "Demorado",
+     "color": "#c0392b"
     },
     {
-     "hora": "15:35",
-     "real": "15:17",
-     "nro": "AR 1806",
-     "aerolinea": "Aerolíneas Argentinas",
-     "ciudad": "Buenos Aires",
-     "estado": "Aterrizado",
-     "color": "#008000"
-    },
-    {
-     "hora": "16:25",
-     "real": "15:58",
+     "hora": "13:47",
+     "real": "",
      "nro": "WJ* 3191",
      "aerolinea": "Jetsmart Argentina",
      "ciudad": "Buenos Aires",
-     "estado": "Aterrizado",
-     "color": "#008000"
+     "estado": "En horario",
+     "color": "#777777"
     },
     {
-     "hora": "19:55",
-     "real": "20:50",
+     "hora": "16:25",
+     "real": "",
+     "nro": "AR 1892",
+     "aerolinea": "Aerolíneas Argentinas",
+     "ciudad": "Buenos Aires",
+     "estado": "En horario",
+     "color": "#777777"
+    },
+    {
+     "hora": "20:30",
+     "real": "",
      "nro": "AR 1196",
      "aerolinea": "Aerolíneas Argentinas",
      "ciudad": "Buenos Aires",
-     "estado": "Aterrizado",
-     "color": "#008000"
+     "estado": "En horario",
+     "color": "#777777"
     }
    ],
    "partidas": [
     {
-     "hora": "07:05",
-     "real": "",
+     "hora": "08:05",
+     "real": "07:51",
      "nro": "AR 1803",
      "aerolinea": "Aerolíneas Argentinas",
      "ciudad": "Buenos Aires",
-     "estado": "Despegado",
-     "color": "#008000"
-    },
-    {
-     "hora": "07:55",
-     "real": "07:39",
-     "nro": "AR 1892",
-     "aerolinea": "Aerolíneas Argentinas",
-     "ciudad": "El Calafate",
      "estado": "Despegado",
      "color": "#008000"
     },
@@ -1205,44 +1349,44 @@
      "nro": "AR 1985",
      "aerolinea": "Aerolíneas Argentinas",
      "ciudad": "Buenos Aires",
-     "estado": "Despegado",
-     "color": "#008000"
+     "estado": "En horario",
+     "color": "#777777"
     },
     {
-     "hora": "14:50",
-     "real": "14:32",
+     "hora": "12:10",
+     "real": "",
      "nro": "AR 1893",
      "aerolinea": "Aerolíneas Argentinas",
      "ciudad": "Buenos Aires",
-     "estado": "Despegado",
-     "color": "#008000"
+     "estado": "En horario",
+     "color": "#777777"
     },
     {
-     "hora": "16:05",
-     "real": "16:00",
-     "nro": "AR 1807",
-     "aerolinea": "Aerolíneas Argentinas",
-     "ciudad": "Buenos Aires",
-     "estado": "Despegado",
-     "color": "#008000"
-    },
-    {
-     "hora": "17:10",
+     "hora": "14:32",
      "real": "",
      "nro": "WJ* 3192",
      "aerolinea": "Jetsmart Argentina",
      "ciudad": "Buenos Aires",
-     "estado": "Despegado",
-     "color": "#008000"
+     "estado": "En horario",
+     "color": "#777777"
     },
     {
-     "hora": "20:35",
-     "real": "21:21",
+     "hora": "17:05",
+     "real": "",
+     "nro": "AR 1892",
+     "aerolinea": "Aerolíneas Argentinas",
+     "ciudad": "Ushuaia",
+     "estado": "En horario",
+     "color": "#777777"
+    },
+    {
+     "hora": "21:10",
+     "real": "",
      "nro": "AR 1197",
      "aerolinea": "Aerolíneas Argentinas",
      "ciudad": "Buenos Aires",
-     "estado": "Demorado",
-     "color": "#c0392b"
+     "estado": "En horario",
+     "color": "#777777"
     }
    ]
   }
