@@ -1,0 +1,76 @@
+name: Deploy sitio (GitHub Pages)
+
+# Publica globalpatagonia.org SIN los archivos internos (11/12/2026, pedido de Marto).
+# Antes Pages servía el repo entero: _docs/, _scripts/, .claude/, CLAUDE.md, *.py, telegram_state.json…
+# Settings → Pages → Source = "GitHub Actions" (build_type: workflow).
+#
+# Los commits que hacen las Actions con GITHUB_TOKEN NO disparan "push" en otros workflows,
+# por eso además de push se escucha workflow_run de todas las Actions que commitean.
+# Si se crea una Action nueva que commitea al sitio, AGREGARLA a la lista de abajo.
+
+on:
+  push:
+    branches: [main]
+  workflow_run:
+    workflows:
+      - "Actualizar Noticias"
+      - "Actualizar Vuelos"
+      - "Actualizar Mareas"
+      - "Optimizar Imágenes"
+      - "Publicar guías programadas"
+      - "Publicar en Instagram (manual)"
+      - "Auto-distribuir informe nuevo en inglés (FB+IG)"
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Un deploy a la vez; si llega otro, el viejo se cancela (siempre se publica la última versión de main)
+concurrency:
+  group: pages-deploy
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Descargar la última versión de main
+        uses: actions/checkout@v6
+        with:
+          ref: main
+
+      - name: Armar el sitio sin archivos internos
+        run: |
+          rsync -a ./ _site/ \
+            --exclude '.git/' \
+            --exclude '.github/' \
+            --exclude '.claude/' \
+            --exclude '_docs/' \
+            --exclude '_scripts/' \
+            --exclude '_programadas/' \
+            --exclude '_site/' \
+            --exclude '*.py' \
+            --exclude '*.md' \
+            --exclude '.gitignore' \
+            --exclude 'requirements.txt' \
+            --exclude 'telegram_state.json'
+          echo "Tamaño del sitio: $(du -sh _site | cut -f1)"
+          test -f _site/index.html && test -f _site/CNAME
+
+      - name: Configurar Pages
+        uses: actions/configure-pages@v5
+
+      - name: Subir el sitio
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+      - name: Publicar
+        id: deployment
+        uses: actions/deploy-pages@v4
