@@ -5768,8 +5768,13 @@ def publicar_instagram(tapa):
     # Buscar _ig.jpg: primero por nota_id (nombre único), fallback por nombre de imagen
     _ig_by_id   = os.path.join(base_dir, "fotos", nota_id + "_ig.jpg") if nota_id else ""
     _ig_by_name = os.path.join(base_dir, imagen.rsplit(".", 1)[0] + "_ig.jpg") if imagen else ""
+    # _generar_imagen_ig guarda la tarjeta junto a la foto: si la foto está en una subcarpeta
+    # (fotos/AMBIENTE/…, fotos propias de archivo), la tarjeta queda ahí y no en fotos/ (fix 11/12/2026)
+    _ig_rel_dir = (os.path.dirname(imagen) + "/" + nota_id + "_ig.jpg") if (nota_id and imagen and os.path.dirname(imagen)) else ""
     if _ig_by_id and os.path.exists(_ig_by_id):
         imagen_ig     = f"fotos/{nota_id}_ig.jpg"
+    elif _ig_rel_dir and os.path.exists(os.path.join(base_dir, _ig_rel_dir)):
+        imagen_ig     = _ig_rel_dir
     elif _ig_by_name and os.path.exists(_ig_by_name):
         imagen_ig     = imagen.rsplit(".", 1)[0] + "_ig.jpg"
     else:
@@ -5936,8 +5941,11 @@ def publicar_instagram_informe_nuevo():
     #  por nombre de imagen y nunca se encontraba → caía al WebP original, que Instagram rechaza.)
     _ig_by_id_i   = os.path.join(base_dir_i, "fotos", informe_id + "_ig.jpg") if informe_id else ""
     _ig_by_name_i = os.path.join(base_dir_i, imagen.rsplit(".", 1)[0] + "_ig.jpg") if imagen else ""
+    _ig_rel_dir_i = (os.path.dirname(imagen) + "/" + informe_id + "_ig.jpg") if (informe_id and imagen and os.path.dirname(imagen)) else ""
     if _ig_by_id_i and os.path.exists(_ig_by_id_i):
         imagen_ig_i = f"fotos/{informe_id}_ig.jpg"
+    elif _ig_rel_dir_i and os.path.exists(os.path.join(base_dir_i, _ig_rel_dir_i)):
+        imagen_ig_i = _ig_rel_dir_i
     elif _ig_by_name_i and os.path.exists(_ig_by_name_i):
         imagen_ig_i = imagen.rsplit(".", 1)[0] + "_ig.jpg"
     else:
