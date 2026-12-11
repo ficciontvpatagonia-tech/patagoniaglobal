@@ -2950,7 +2950,34 @@ def rotar_turismo(nota):
 #  MAIN
 # ══════════════════════════════════════════════════════════
 
+def _purgar_tarjetas_ig(dias=0):
+    """Red de seguridad: borra tarjetas de Instagram (fotos/**/AAAAMMDD-…_ig.jpg/.webp) de días anteriores
+    que hayan quedado (p. ej. la copia .webp que agrega Optimizar Imágenes). El borrado normal lo hace el
+    workflow apenas se publica en Instagram.
+    Son de un solo uso: Instagram guarda su copia al publicar. Acumuladas (~210 MB en 4 meses)
+    hacían que el deploy de GitHub Pages pasara los 10 min y fallara (11/12/2026, aprobado por Marto).
+    El commit del run usa `git add fotos/`, que también registra los borrados."""
+    import glob as _glob
+    from datetime import timedelta
+    corte = (datetime.now() - timedelta(days=dias)).strftime("%Y%m%d")
+    fotos_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fotos")
+    borradas = 0
+    for ruta in _glob.glob(os.path.join(fotos_dir, "**", "*_ig.*"), recursive=True):
+        nombre = os.path.basename(ruta)
+        if not re.match(r"^\d{8}-", nombre) or not re.search(r"_ig\.(jpe?g|webp)$", nombre):
+            continue
+        if nombre[:8] < corte:
+            try:
+                os.remove(ruta)
+                borradas += 1
+            except OSError:
+                pass
+    if borradas:
+        print(f"  Tarjetas IG viejas borradas: {borradas}")
+
+
 def main():
+    _purgar_tarjetas_ig()
     # 1. Cargar historial y noticias previas (para rotación)
     historial     = cargar_historial()
     noticias_prev = cargar_noticias_previas()
