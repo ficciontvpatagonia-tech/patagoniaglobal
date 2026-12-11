@@ -1,0 +1,50 @@
+name: Publicar en Telegram (manual)
+
+# Publica UNA nota en el canal de Telegram (para tapas manuales fuera del run diario).
+# Input: id de la nota; se busca en noticias.json (tapa/secundarias/noticias) y luego en historial.json.
+# No publica nada más y no commitea estado.
+
+on:
+  workflow_dispatch:
+    inputs:
+      nota_id:
+        description: 'id de la nota (ej. 20261211-...-tapa)'
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v6
+
+      - name: Configurar Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+
+      - name: Instalar dependencias
+        run: pip install anthropic feedparser Pillow numpy
+
+      - name: Publicar en Telegram
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
+          NOTA_ID: ${{ github.event.inputs.nota_id }}
+        run: |
+          python3 - <<'PY'
+          import json, os, sys
+          import actualizar_noticias as A
+          nid = os.environ["NOTA_ID"].strip()
+          n = json.load(open("noticias.json", encoding="utf-8"))
+          pool = [n.get("tapa")] + n.get("secundarias", []) + n.get("noticias", [])
+          pool += json.load(open("historial.json", encoding="utf-8"))
+          nota = next((x for x in pool if isinstance(x, dict) and x.get("id") == nid), None)
+          if not nota:
+              sys.exit(f"No encontré la nota {nid}")
+          print("Publicando:", nota.get("titulo"))
+          A.publicar_telegram(nota)
+          PY
