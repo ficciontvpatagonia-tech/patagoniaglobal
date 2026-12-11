@@ -116,6 +116,8 @@ def escanear(force=False):
             ext   = fpath.suffix.lower()
 
             if ext in (".jpg", ".jpeg", ".png"):
+                if _protegida(fpath):
+                    continue
                 if fpath.stat().st_size < MIN_BYTES:
                     continue
                 dst = fpath.with_suffix(".webp")
@@ -140,7 +142,9 @@ def escanear(force=False):
 def actualizar_jsons(dry_run=False) -> int:
     """Reemplaza paths .jpg/.png → .webp en campos 'imagen' de los JSONs cuando el .webp existe."""
     cambios = 0
-    pat = re.compile(r'"imagen":\s*"([^"]+\.(?:jpg|jpeg|png))"', re.IGNORECASE)
+    # Cualquier string JSON que apunte a fotos/ (campo imagen, galeria[], etc.). Antes solo "imagen":
+    # las galerías quedaban en .jpg y el original no se podía borrar (fix 11/12/2026).
+    pat = re.compile(r'"((?:https?://globalpatagonia\.org/|\.\./|/)?fotos/[^"]+\.(?:jpg|jpeg|png))"', re.IGNORECASE)
 
     for jf in JSON_FILES:
         fpath = BASE / jf
@@ -150,8 +154,11 @@ def actualizar_jsons(dry_run=False) -> int:
 
         def reemplazar(m):
             img_path = m.group(1)
+            if _protegida(Path(img_path)):
+                return m.group(0)
             webp_path = re.sub(r'\.(jpg|jpeg|png)$', '.webp', img_path, flags=re.IGNORECASE)
-            full_webp = BASE / webp_path
+            rel = re.sub(r'^(?:https?://globalpatagonia\.org/|\.\./|/)', '', webp_path)
+            full_webp = BASE / rel
             if full_webp.exists():
                 return m.group(0).replace(img_path, webp_path)
             return m.group(0)
@@ -212,6 +219,48 @@ def actualizar_htmls(dry_run=False) -> int:
     return cambios
 
 
+def _protegida(p: Path) -> bool:
+    """Imágenes que deben quedar en JPG/PNG: tarjetas de Instagram (_ig), placas promo (IG exige JPEG)
+    e imágenes de mails (fotos/mail/, muchos clientes de correo no muestran WebP)."""
+    n = p.name.lower()
+    return "_ig." in n or n.startswith("promo-") or "/mail/" in p.as_posix() or p.as_posix().startswith("mail/")
+
+
+def borrar_originales_sin_uso(dry_run=False) -> int:
+    """Borra .jpg/.png que ya tienen gemelo .webp y que ningún archivo del sitio ni del código menciona.
+    Antes quedaban los dos (≈42 MB duplicados el 11/12/2026) y engordaban el deploy de GitHub Pages."""
+    import urllib.parse
+    exts_txt = (".html", ".json", ".js", ".css", ".xml", ".webmanifest", ".py", ".yml", ".yaml", ".sh")
+    corpus = []
+    for root, dirs, files in os.walk(BASE):
+        dirs[:] = [d for d in dirs if d not in (".git", "node_modules")]
+        for fn in files:
+            if fn.endswith(exts_txt):
+                try:
+                    corpus.append((Path(root) / fn).read_text(encoding="utf-8", errors="ignore"))
+                except Exception:
+                    pass
+    corpus = "\n".join(corpus)
+    borrados = 0
+    for root, dirs, files in os.walk(FOTOS_DIR):
+        for fn in files:
+            fpath = Path(root) / fn
+            if fpath.suffix.lower() not in (".jpg", ".jpeg", ".png") or _protegida(fpath.relative_to(FOTOS_DIR)):
+                continue
+            if not fpath.with_suffix(".webp").exists():
+                continue
+            if fn in corpus or urllib.parse.quote(fn) in corpus:
+                continue
+            if dry_run:
+                print(f"  [DRY]  borrar {fpath.relative_to(BASE)}")
+            else:
+                fpath.unlink()
+            borrados += 1
+    if borrados:
+        print(f"  Originales sin uso borrados (ya tienen .webp): {borrados}")
+    return borrados
+
+
 # ── Main ─────────────────────────────────────────────────────────────────────
 
 def main():
@@ -254,6 +303,9 @@ def main():
         c_json = actualizar_jsons(dry_run=args.dry_run)
         c_html = actualizar_htmls(dry_run=args.dry_run)
         print(f"   JSONs: {c_json}  |  HTMLs: {c_html}")
+
+    if not args.no_refs:
+        borrar_originales_sin_uso(dry_run=args.dry_run)
 
     print(f"\n=== Listo: {total_conv} convertidas, {total_resize} redimensionadas ===")
 
