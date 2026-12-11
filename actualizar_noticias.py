@@ -3176,8 +3176,26 @@ def main():
         _img_local = os.path.join(_base_dir, _nota_ig.get("imagen", ""))
         if os.path.exists(_img_local):
             _generar_imagen_ig(_img_local, _nota_ig.get("titulo", ""), _nota_ig.get("tag", ""), nota_id=_nota_ig.get("id", ""))
-    # Secciones automáticas
-    for _nota_sec_ig in [n for n in [deportes, negocios, cultura, turismo] if n]:
+    # Secciones: la nota que publica solo_instagram() es la PRIMERA de cada archivo (puede ser una manual,
+    # p. ej. una guía destacada en turismo.json), no necesariamente la automática de hoy → leerla del disco
+    # (fix 11/12/2026: la guía de ballenas se salteaba en IG todos los días por no tener tarjeta)
+    _secs_disco = []
+    for _arch, _ext in (("deportes_feed.json", lambda d: d.get("principal") if isinstance(d, dict) else None),
+                        ("negocios.json", lambda d: d[0] if isinstance(d, list) and d else None),
+                        ("cultura.json",  lambda d: d[0] if isinstance(d, list) and d else None),
+                        ("turismo.json",  lambda d: d[0] if isinstance(d, list) and d else None)):
+        try:
+            with open(os.path.join(_base_dir, _arch), encoding="utf-8") as _fs:
+                _n = _ext(json.load(_fs))
+            if _n:
+                _secs_disco.append(_n)
+        except Exception:
+            pass
+    _ids_vistos = set()
+    for _nota_sec_ig in [n for n in [deportes, negocios, cultura, turismo] + _secs_disco if n]:
+        if _nota_sec_ig.get("id") in _ids_vistos:
+            continue
+        _ids_vistos.add(_nota_sec_ig.get("id"))
         _img_sec_ig = os.path.join(_base_dir, _nota_sec_ig.get("imagen", ""))
         if os.path.exists(_img_sec_ig):
             _generar_imagen_ig(_img_sec_ig, _nota_sec_ig.get("titulo", ""), _nota_sec_ig.get("tag", ""), nota_id=_nota_sec_ig.get("id", ""))
