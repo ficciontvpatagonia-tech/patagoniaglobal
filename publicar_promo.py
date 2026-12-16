@@ -135,6 +135,25 @@ PROMOS = {
         "hashtags": "#CircuitoAustral #Patagonia #ElCalafate #Ushuaia #PuntaArenas "
                     "#ViajarPatagonia #GuiaDeViaje #SurGlobal #GLOBALpatagonia",
     },
+    "papa_nandu": {
+        "emoji": "🐦",
+        "titulo": "PAPÁ ÑANDÚ: NUEVO JUEGO GRATIS",
+        "link": f"{SITE}/juegos/papa-nandu.html",
+        "imagen": "fotos/promo-papa-nandu.jpg",
+        "cuerpo": (
+            "En el ñandú, el que empolla los huevos y cría a los pichones es el papá. "
+            "Ahora te toca a vos.\n\n"
+            "🥚 Juntá huevos: de cada uno nace un charito.\n"
+            "🦶 Saltá alambrados, agachate y abrí tranqueras a las patadas.\n"
+            "🦊 Ojo con el zorro, y con el gaucho y sus boleadoras.\n"
+            "🫐 Comé calafate y salí con turbo.\n\n"
+            "Se juega en el navegador, sin descargar nada, en el celular o en la compu.\n\n"
+            "¿Hasta qué tramo llegás? Dejanos tu puntaje en los comentarios 👇"
+        ),
+        "cta": "🎮 Jugalo en globalpatagonia.org/arcade.html",
+        "hashtags": "#Patagonia #Ñandú #Choique #JuegosGratis #Calafate #Estepa "
+                    "#SurGlobal #GLOBALpatagonia",
+    },
 }
 
 # Fotos base para generar las placas (si la promo no trae una placa ya armada)

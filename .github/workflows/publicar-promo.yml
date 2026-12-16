@@ -16,6 +16,7 @@ on:
           - guia_circuito
           - guias
           - portal
+          - papa_nandu
       redes:
         description: 'Redes (todas, o sacar alguna)'
         required: true
