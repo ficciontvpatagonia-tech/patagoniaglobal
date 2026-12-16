@@ -1,14 +1,22 @@
 {
   "_info": "Feed de la sección Deportes & Aventura. Actualizado por actualizar_deportes.py. NO editar manualmente salvo corrección de emergencia.",
   "principal": {
-    "id": "20261215-bariloche-festejo-dos-triunfos-en-el-ring-de-san-dep",
+    "id": "20261216-rio-bueno-convoco-a-cerca-de-300-personas-en-una-dep",
     "tag": "🏃 Deportes",
-    "titulo": "Bariloche festejó dos triunfos en el ring de San Antonio Oeste",
-    "bajada": "Gabriel Gómez venció por nocaut técnico en el primer round en 64 kilos y Nicolás Arroyo ganó por puntos en 69 kilos en la \"Noche de Talentos\" de Landa Box.",
-    "imagen": "fotos/foto-20261215-bariloche-festejo-dos-triunfos-en-el-ring-de-san-dep.webp",
-    "meta": "Hoy · Bariloche2000 (Bariloche)"
+    "titulo": "Río Bueno convocó a cerca de 300 personas en una jornada de Mountain Bike y Trail Running",
+    "bajada": "El Desafío Verano 2026-2027 reunió a ciclistas y corredores de distintas comunas en el balneario municipal Odilón Ríos y el Parque Juan Queipul, y ya se proyecta una actividad similar en Mantilhue.",
+    "imagen": "fotos/foto-20261216-rio-bueno-convoco-a-cerca-de-300-personas-en-una-dep.webp",
+    "meta": "Hoy · Diario El Ranco"
   },
   "secundarias": [
+    {
+      "id": "20261215-bariloche-festejo-dos-triunfos-en-el-ring-de-san-dep",
+      "tag": "🏃 Deportes",
+      "titulo": "Bariloche festejó dos triunfos en el ring de San Antonio Oeste",
+      "bajada": "Gabriel Gómez venció por nocaut técnico en el primer round en 64 kilos y Nicolás Arroyo ganó por puntos en 69 kilos en la \"Noche de Talentos\" de Landa Box.",
+      "imagen": "fotos/foto-20261215-bariloche-festejo-dos-triunfos-en-el-ring-de-san-dep.webp",
+      "meta": "Hoy · Bariloche2000 (Bariloche)"
+    },
     {
       "id": "20261212-el-hockey-del-valle-del-chubut-y-austral-estreno-la-dep",
       "tag": "🏃 Deportes",
@@ -16,7 +24,9 @@
       "bajada": "Veinte equipos de las asociaciones del Valle del Chubut y Austral disputaron la primera jornada en el Club Bigornia, con victorias de Puerto Madryn y CEC en las categorías juveniles.",
       "imagen": "fotos/foto-20261212-el-hockey-del-valle-del-chubut-y-austral-estreno-la-dep.webp",
       "meta": "Hoy · El Chubut"
-    },
+    }
+  ],
+  "row_cards": [
     {
       "id": "20261212-la-velada-ragnarok-llega-a-playa-union-con-diez-dep",
       "tag": "🏃 Deportes",
@@ -24,9 +34,7 @@
       "bajada": "El gimnasio Héroes de Malvinas será escenario este sábado de la vigésimo quinta edición de la velada de artes marciales mixtas, con luchadores de Trelew, Rawson, Puerto Madryn, Comodoro, Trevelin, Córdoba y Brasil.",
       "imagen": "fotos/foto-20261212-la-velada-ragnarok-llega-a-playa-union-con-diez-dep.webp",
       "meta": "Hoy · El Chubut"
-    }
-  ],
-  "row_cards": [
+    },
     {
       "id": "20261211-catedral-entrego-46-pases-de-temporada-a-los-equipos-dep",
       "tag": "🏃 Deportes",
@@ -50,14 +58,6 @@
       "bajada": "La entidad ofrece la exención del pago de la matrícula inicial a socios activos que quieran iniciarse o continuar en la práctica del remo, con inscripción hasta el 31 de enero de 2027.",
       "imagen": "fotos/foto-20261206-socios-del-club-andino-bariloche-acceden-a-matricula-dep.webp",
       "meta": "Hoy · Club Andino Bariloche"
-    },
-    {
-      "id": "20261205-la-liga-municipal-de-freestyle-reune-a-53-competidores-dep",
-      "tag": "🏃 Deportes",
-      "titulo": "La Liga Municipal de Freestyle reúne a 53 competidores patagónicos en Río Gallegos",
-      "bajada": "Con representantes de Ushuaia, Río Grande, Río Turbio y 28 de Noviembre, la final patagónica 3 contra 3 clasificará al ganador rumbo a la competencia Cuna de Oro en Buenos Aires.",
-      "imagen": "fotos/foto-20261205-la-liga-municipal-de-freestyle-reune-a-53-competidores-dep-unsplash.webp",
-      "meta": "Hoy · Tiempo Sur"
     }
   ]
 }
