@@ -154,6 +154,25 @@ PROMOS = {
         "hashtags": "#Patagonia #Ñandú #Choique #JuegosGratis #Calafate #Estepa "
                     "#SurGlobal #GLOBALpatagonia",
     },
+    "guanacos_turistas": {
+        "emoji": "🦙",
+        "titulo": "¡GUANACOS VERSUS TURISTAS!",
+        "link": f"{SITE}/juegos/guanacos-versus-turistas.html",
+        "imagen": "fotos/promo-guanacos-turistas.jpg",
+        "cuerpo": (
+            "Nuevo juego gratis. Llegan turistas sin modales y los guanacos "
+            "defienden a sus crías como saben: a escupida limpia.\n\n"
+            "📸 El del palo de selfie se acerca demasiado.\n"
+            "🍞 La señora les tira pan, y los intoxica.\n"
+            "🪨 El nene les tira piedras.\n"
+            "🌾 Vos llevalos a pastar, recargá saliva y ¡a defender a los chulengos!\n\n"
+            "En la vida real es más fácil: mirá de lejos, en silencio, y no les des de comer.\n\n"
+            "¿Hasta qué día llegás? Dejanos tu puntaje en los comentarios 👇"
+        ),
+        "cta": "🎮 Jugalo en globalpatagonia.org/arcade.html",
+        "hashtags": "#Patagonia #Guanaco #Chulengo #FaunaSilvestre #TurismoResponsable "
+                    "#JuegosGratis #SurGlobal #GLOBALpatagonia",
+    },
 }
 
 # Fotos base para generar las placas (si la promo no trae una placa ya armada)
