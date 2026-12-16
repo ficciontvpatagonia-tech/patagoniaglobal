@@ -2016,7 +2016,60 @@ def _urls_imagen_pagina(url_articulo):
             m = re.search(pat, html, re.IGNORECASE)
             if m and m.group(1).startswith("http") and m.group(1) not in urls:
                 urls.append(m.group(1).strip())
+    # Fotos DENTRO del cuerpo del artículo (16/12/2026, Marto: "usar siempre la del medio").
+    # Algunos medios (INACH, WordPress sin plugin SEO) no declaran og:image y solo tienen las
+    # fotos en el texto → antes se caía a Unsplash (caso Matices/INACH: salió un Van Gogh).
+    for u in _imgs_cuerpo_articulo(html, url_articulo):
+        if u not in urls:
+            urls.append(u)
     return urls
+
+
+_IMG_EXCLUIR = ("logo", "icon", "avatar", "gravatar", "emoji", "banner", "publicidad", "sponsor",
+                "/ads/", "pixel", "spinner", "placeholder", "favicon", "whatsapp", "facebook", "twitter")
+
+
+def _imgs_cuerpo_articulo(html, url_articulo, maximo=4):
+    """Fotos del cuerpo de la nota (en orden de aparición): primero dentro de <article>/entry-content;
+    si no hay contenedor reconocible, las <img> después del <h1>. Excluye logos, íconos, svg y gif."""
+    import re
+    zona = None
+    for pat in (r'<div[^>]+class=["\'][^"\']*(?:entry-content|post-content|article-body|td-post-content|nota-cuerpo|single-content)[^"\']*["\'][^>]*>(.*)',
+                r'<article\b[^>]*>(.*?)</article>'):
+        m = re.search(pat, html, re.IGNORECASE | re.DOTALL)
+        if m:
+            zona = m.group(1)[:200000]
+            break
+    if zona is None:
+        i = html.lower().find("<h1")
+        zona = html[i:i + 200000] if i >= 0 else ""
+    out = []
+    for tag in re.findall(r'<img\b[^>]*>', zona, re.IGNORECASE):
+        src = None
+        ss = re.search(r'\b(?:data-lazy-srcset|data-srcset|srcset)=["\']([^"\']+)["\']', tag, re.IGNORECASE)
+        if ss:   # la variante más ancha del srcset
+            pares = []
+            for p in ss.group(1).split(","):
+                partes = p.strip().split()
+                if partes:
+                    w = int(re.sub(r'\D', '', partes[1]) or 0) if len(partes) > 1 else 0
+                    pares.append((w, partes[0]))
+            if pares:
+                src = max(pares)[1]
+        if not src:
+            m = re.search(r'\b(?:data-lazy-src|data-src|src)=["\']([^"\']+)["\']', tag, re.IGNORECASE)
+            src = m.group(1) if m else None
+        if not src or src.startswith("data:"):
+            continue
+        src = urllib.parse.urljoin(url_articulo, src.strip())
+        low = src.lower().split("?")[0]
+        if low.endswith((".svg", ".gif")) or any(x in low for x in _IMG_EXCLUIR):
+            continue
+        if src not in out:
+            out.append(src)
+        if len(out) >= maximo:
+            break
+    return out
 
 
 def _foto_sin_marca_ajena(data):
@@ -2255,6 +2308,75 @@ def elegir_mejor_foto_fuente(nota, nota_id):
 
 
 
+_STOP_TIT = set("""para por con sin del las los una uno unos unas que como más mas sus ante tras desde hasta
+entre sobre este esta estos estas fue son ser han hay será tiene tras durante según donde cuando
+año años nuevo nueva hoy ayer""".split())
+
+
+def _palabras_clave_titulo(txt):
+    t = unicodedata.normalize("NFKD", str(txt).lower())
+    t = "".join(ch for ch in t if not unicodedata.combining(ch))
+    return {w for w in re.findall(r"[a-z0-9]+", t) if len(w) > 3 and w not in _STOP_TIT}
+
+
+def buscar_foto_otro_medio(nota, nota_id):
+    """Si la fuente no tiene foto usable: busca LA MISMA noticia en otro medio (Bing Noticias)
+    y usa su foto (16/12/2026, Marto: "si falla buscar la misma foto en otro medio, la misma
+    foto que se nombra"). Solo acepta resultados cuyo título comparte las palabras clave del
+    nuestro, para no traer una foto de otro tema."""
+    import xml.etree.ElementTree as ET
+    titulo = nota.get("titulo_original") or nota.get("titulo") or ""
+    clave = _palabras_clave_titulo(titulo) | _palabras_clave_titulo(nota.get("titulo", ""))
+    if len(clave) < 3:
+        return None
+    dom_fuente = urllib.parse.urlparse(nota.get("url_original", "")).netloc.replace("www.", "")
+    # Palabras del título en su orden (los nombres propios suelen ir primero); Bing exige
+    # todas → si no hay resultados se reintenta con menos palabras.
+    orden = []
+    for w in re.findall(r"\w+", unicodedata.normalize("NFKD", titulo.lower())):
+        w = "".join(ch for ch in w if not unicodedata.combining(ch))
+        if w in clave and w not in orden:
+            orden.append(w)
+    items = []
+    for n in (6, 4, 3):
+        q = " ".join(orden[:n])
+        print(f"    [{nota_id}] misma noticia en otro medio: '{q}' ...", end=" ", flush=True)
+        try:
+            req = urllib.request.Request(
+                "https://www.bing.com/news/search?format=rss&q=" + urllib.parse.quote(q), headers=_UA_IMG)
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                items = list(ET.fromstring(resp.read()).iter("item"))
+        except Exception as e:
+            print(f"búsqueda falló ({str(e)[:80]})")
+            return None
+        if items or len(orden) <= n:
+            break
+        print("sin resultados")
+    probados = 0
+    for item in items:
+        tit = item.findtext("title") or ""
+        link = item.findtext("link") or ""
+        u = urllib.parse.parse_qs(urllib.parse.urlparse(link).query).get("url", [link])[0]
+        dom = urllib.parse.urlparse(u).netloc.replace("www.", "")
+        if not u.startswith("http") or not dom or dom == dom_fuente:
+            continue
+        if any(d in dom for d in FUENTES_FOTO_CON_LOGO):
+            continue
+        comunes = clave & _palabras_clave_titulo(tit)
+        if len(comunes) < 3 or len(comunes) < 0.4 * min(len(clave), len(_palabras_clave_titulo(tit)) or 1):
+            continue
+        probados += 1
+        print(f"\n      → {dom}: «{tit[:70]}» ...", end=" ", flush=True)
+        ruta = elegir_mejor_foto_fuente(dict(nota, url_original=u, imagen="", skip_og_image=False), nota_id)
+        if ruta:
+            return ruta
+        if probados >= 3:
+            break
+    if not probados:
+        print("ningún otro medio con la misma noticia")
+    return None
+
+
 FUENTES_FOTO_CON_LOGO = ("adnsur.com.ar",)
 
 
@@ -2309,6 +2431,14 @@ def resolver_imagen(nota, fotos_propias, fotos_usadas):
     elif nota.get("skip_og_image"):
         print(f"    [{nota_id}] og:image omitida (fuente política) → Unsplash directo")
 
+    # La misma noticia en otro medio → su foto (antes que foto propia o Unsplash)
+    try:
+        otro = buscar_foto_otro_medio(nota, nota_id)
+        if otro:
+            return otro
+    except Exception as e:
+        print(f"    [{nota_id}] búsqueda en otro medio falló ({str(e)[:120]})")
+
     candidatas = candidatas_foto_propia(nota, fotos_propias, usadas=fotos_usadas)
     if candidatas:
         foto_propia, motivo = elegir_foto_propia_claude(nota, candidatas)
@@ -2318,8 +2448,12 @@ def resolver_imagen(nota, fotos_propias, fotos_usadas):
             return foto_propia
         print(f"    [{nota_id}] pool propio descartado ({motivo}) → Unsplash")
 
-    keywords = nota.get("imagen_keywords") or "patagonia landscape"
-    print(f"    [{nota_id}] Unsplash: '{keywords}' ...", end=" ", flush=True)
+    # Unsplash SOLO con paisaje genérico de la Patagonia (16/12/2026): buscar por el tema
+    # ("retrato pintura antártica") traía fotos que parecen de la noticia y no lo son
+    # (un Van Gogh en la nota de Matices/INACH). Un paisaje no engaña al lector.
+    keywords = {"chile": "patagonia chile landscape",
+                "argentina": "patagonia argentina landscape"}.get(nota.get("pais", ""), "patagonia landscape")
+    print(f"    [{nota_id}] Unsplash (paisaje genérico): '{keywords}' ...", end=" ", flush=True)
     url = buscar_imagen_unsplash(keywords, nota.get("pais", ""))
     if url:
         local = _descargar_imagen_externa(url, nota_id, "-unsplash")
