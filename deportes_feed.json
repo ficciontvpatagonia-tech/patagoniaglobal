@@ -1,14 +1,22 @@
 {
   "_info": "Feed de la sección Deportes & Aventura. Actualizado por actualizar_deportes.py. NO editar manualmente salvo corrección de emergencia.",
   "principal": {
-    "id": "20261216-rio-bueno-convoco-a-cerca-de-300-personas-en-una-dep",
+    "id": "20261216-bariloche-habilito-inscripciones-para-actividades-dep",
     "tag": "🏃 Deportes",
-    "titulo": "Río Bueno convocó a cerca de 300 personas en una jornada de Mountain Bike y Trail Running",
-    "bajada": "El Desafío Verano 2026-2027 reunió a ciclistas y corredores de distintas comunas en el balneario municipal Odilón Ríos y el Parque Juan Queipul, y ya se proyecta una actividad similar en Mantilhue.",
-    "imagen": "fotos/foto-20261216-rio-bueno-convoco-a-cerca-de-300-personas-en-una-dep.webp",
-    "meta": "Hoy · Diario El Ranco"
+    "titulo": "Bariloche habilitó inscripciones para actividades deportivas de verano en diez espacios",
+    "bajada": "La Municipalidad de San Carlos de Bariloche abre propuestas recreativas y deportivas con seis sedes gratuitas y cuatro gimnasios municipales arancelados, distribuidas desde los barrios del Alto hasta el oeste de la ciudad.",
+    "imagen": "fotos/foto-20261216-bariloche-habilito-inscripciones-para-actividades-dep.webp",
+    "meta": "Hoy · Bariloche2000"
   },
   "secundarias": [
+    {
+      "id": "20261216-rio-bueno-convoco-a-cerca-de-300-personas-en-una-dep",
+      "tag": "🏃 Deportes",
+      "titulo": "Río Bueno convocó a cerca de 300 personas en una jornada de Mountain Bike y Trail Running",
+      "bajada": "El Desafío Verano 2026-2027 reunió a ciclistas y corredores de distintas comunas en el balneario municipal Odilón Ríos y el Parque Juan Queipul, y ya se proyecta una actividad similar en Mantilhue.",
+      "imagen": "fotos/foto-20261216-rio-bueno-convoco-a-cerca-de-300-personas-en-una-dep.webp",
+      "meta": "Hoy · Diario El Ranco"
+    },
     {
       "id": "20261215-bariloche-festejo-dos-triunfos-en-el-ring-de-san-dep",
       "tag": "🏃 Deportes",
@@ -16,7 +24,9 @@
       "bajada": "Gabriel Gómez venció por nocaut técnico en el primer round en 64 kilos y Nicolás Arroyo ganó por puntos en 69 kilos en la \"Noche de Talentos\" de Landa Box.",
       "imagen": "fotos/foto-20261215-bariloche-festejo-dos-triunfos-en-el-ring-de-san-dep.webp",
       "meta": "Hoy · Bariloche2000 (Bariloche)"
-    },
+    }
+  ],
+  "row_cards": [
     {
       "id": "20261212-el-hockey-del-valle-del-chubut-y-austral-estreno-la-dep",
       "tag": "🏃 Deportes",
@@ -24,9 +34,7 @@
       "bajada": "Veinte equipos de las asociaciones del Valle del Chubut y Austral disputaron la primera jornada en el Club Bigornia, con victorias de Puerto Madryn y CEC en las categorías juveniles.",
       "imagen": "fotos/foto-20261212-el-hockey-del-valle-del-chubut-y-austral-estreno-la-dep.webp",
       "meta": "Hoy · El Chubut"
-    }
-  ],
-  "row_cards": [
+    },
     {
       "id": "20261212-la-velada-ragnarok-llega-a-playa-union-con-diez-dep",
       "tag": "🏃 Deportes",
@@ -50,14 +58,6 @@
       "bajada": "El arquero de Puerto Madryn acumuló 494 puntos en las 72 flechas reglamentarias y quedó a una sola unidad del título en la categoría Arqueros con Deficiencia Funcional - Recurvo Masculino.",
       "imagen": "fotos/foto-20261208-jonatan-odriozola-fue-subcampeon-argentino-de-tiro-con-dep-unsplash.webp",
       "meta": "Hoy · El Chubut"
-    },
-    {
-      "id": "20261206-socios-del-club-andino-bariloche-acceden-a-matricula-dep",
-      "tag": "🏃 Deportes",
-      "titulo": "Socios del Club Andino Bariloche acceden a matrícula gratis para remar en el Regatas",
-      "bajada": "La entidad ofrece la exención del pago de la matrícula inicial a socios activos que quieran iniciarse o continuar en la práctica del remo, con inscripción hasta el 31 de enero de 2027.",
-      "imagen": "fotos/foto-20261206-socios-del-club-andino-bariloche-acceden-a-matricula-dep.webp",
-      "meta": "Hoy · Club Andino Bariloche"
     }
   ]
 }
