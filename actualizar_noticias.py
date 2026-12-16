@@ -2221,15 +2221,16 @@ def _guardar_foto_nota(data, nota_id, url_fuente=""):
     return f"fotos/foto-{nota_id}.webp", im.size
 
 
-def elegir_mejor_foto_fuente(nota, nota_id):
-    """Devuelve ruta local de la mejor foto de la fuente o None (→ sigue la cadena: foto propia/Unsplash)."""
+def elegir_mejor_foto_fuente(nota, nota_id, urls_directas=None):
+    """Devuelve ruta local de la mejor foto de la fuente o None (→ sigue la cadena).
+    urls_directas: lista de URLs de imagen ya encontradas (paso 3, búsqueda en la web)."""
     base = os.path.dirname(__file__)
     ya = os.path.join(base, "fotos", f"foto-{nota_id}.webp")
     if os.path.exists(ya):
         return f"fotos/foto-{nota_id}.webp"
 
-    urls = []
-    for u in _urls_imagen_pagina(nota.get("url_original", "")) if not nota.get("skip_og_image") else []:
+    urls = list(urls_directas or [])
+    for u in _urls_imagen_pagina(nota.get("url_original", "")) if not (nota.get("skip_og_image") or urls_directas) else []:
         urls.append(u)
     rss = nota.get("imagen", "")
     if rss and str(rss).startswith("http"):
@@ -2377,11 +2378,108 @@ def buscar_foto_otro_medio(nota, nota_id):
     return None
 
 
+_BANCOS_STOCK = ("shutterstock", "alamy", "gettyimages", "istockphoto", "dreamstime", "123rf",
+                 "depositphotos", "unsplash", "pexels", "pixabay", "freepik", "pinterest", "scribd",
+                 "adobe.com", "vecteezy", "canstockphoto")
+
+
+def buscar_foto_web(nota, nota_id):
+    """Paso 3: búsqueda a fondo en la web (Bing Imágenes) de LA MISMA foto: solo imágenes cuya
+    página tiene un título con las palabras clave de la noticia; nunca bancos de stock."""
+    import html as _html
+    titulo = nota.get("titulo_original") or nota.get("titulo") or ""
+    clave = _palabras_clave_titulo(titulo) | _palabras_clave_titulo(nota.get("titulo", ""))
+    if len(clave) < 3:
+        return None
+    orden = []
+    for w in re.findall(r"\w+", unicodedata.normalize("NFKD", titulo.lower())):
+        w = "".join(ch for ch in w if not unicodedata.combining(ch))
+        if w in clave and w not in orden:
+            orden.append(w)
+    for n in (6, 4):
+        q = " ".join(orden[:n])
+        print(f"    [{nota_id}] búsqueda web de la foto: '{q}' ...", end=" ", flush=True)
+        try:
+            req = urllib.request.Request("https://www.bing.com/images/search?form=HDRSC2&q=" + urllib.parse.quote(q),
+                                         headers=_UA_IMG)
+            with urllib.request.urlopen(req, timeout=12) as resp:
+                pag = resp.read().decode("utf-8", errors="ignore")
+        except Exception as e:
+            print(f"falló ({str(e)[:80]})")
+            return None
+        urls = []
+        for m in re.findall(r'\bm="(\{[^"]+\})"', pag):
+            try:
+                d = json.loads(_html.unescape(m))
+            except Exception:
+                continue
+            murl, purl, t = d.get("murl", ""), d.get("purl", ""), d.get("t", "")
+            dom = (urllib.parse.urlparse(purl).netloc + urllib.parse.urlparse(murl).netloc).lower()
+            if not murl.startswith("http") or any(s in dom for s in _BANCOS_STOCK + FUENTES_FOTO_CON_LOGO):
+                continue
+            comunes = clave & (_palabras_clave_titulo(t) | _palabras_clave_titulo(purl.replace("-", " ")))
+            if len(comunes) >= 3 and len(comunes) >= 0.4 * min(len(clave), 8):
+                urls.append(murl)
+            if len(urls) >= 4:
+                break
+        if urls:
+            print(f"{len(urls)} coincidencia(s) ·", end=" ")
+            ruta = elegir_mejor_foto_fuente(dict(nota, imagen=""), nota_id, urls_directas=urls)
+            if ruta:
+                return ruta
+            return None
+        print("sin coincidencias")
+    return None
+
+
+FAL_KEY = os.environ.get("FAL_KEY", "")
+
+
+def generar_foto_ia(nota, nota_id):
+    """Paso 5 (último): imagen ILUSTRATIVA generada con IA (fal.ai FLUX dev, ~US$0,03).
+    Estilo ilustración editorial, sin texto ni personas reconocibles; la página de la nota
+    muestra 'Imagen ilustrativa generada con IA' (archivo *-ia.webp)."""
+    if not FAL_KEY:
+        return None
+    import io
+    from PIL import Image
+    tema = f"{nota.get('titulo', '')}. {nota.get('bajada', '')}"[:600]
+    # Sin nombrar banderas ni texto: mencionarlos (aunque sea para prohibirlos) hace que aparezcan.
+    prompt = ("Editorial illustration for a news article from Patagonia (southern Argentina and Chile), "
+              "painterly digital art style, clearly an illustration and not a photograph, natural light. "
+              f"Subject of the news (in Spanish): {tema} "
+              "Setting looks like real Patagonia: windswept arid steppe, Andes peaks, glacial lakes, "
+              "southern beech forests or the South Atlantic coast, whichever fits the subject. "
+              "Clean, uncluttered composition with blank plain surfaces: walls, poles and boards are empty "
+              "and unmarked. People appear small, from behind or anonymous.")
+    print(f"    [{nota_id}] generando imagen con IA ...", end=" ", flush=True)
+    try:
+        body = json.dumps({"prompt": prompt, "image_size": {"width": 1536, "height": 864}, "num_images": 1,
+                           "enable_safety_checker": True}).encode()
+        req = urllib.request.Request("https://fal.run/fal-ai/flux/dev", data=body, method="POST",
+                                     headers={"Authorization": f"Key {FAL_KEY}", "Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=90) as resp:
+            url = json.loads(resp.read())["images"][0]["url"]
+        data = _bytes_imagen(url, timeout=30)
+        if not data:
+            raise ValueError("no se pudo bajar la imagen")
+        im = Image.open(io.BytesIO(data)).convert("RGB")
+        if im.width > FOTO_ANCHO_MAX:
+            im = im.resize((FOTO_ANCHO_MAX, int(im.height * FOTO_ANCHO_MAX / im.width)), Image.LANCZOS)
+        rel = f"fotos/foto-{nota_id}-ia.webp"
+        im.save(os.path.join(os.path.dirname(__file__), rel), "WEBP", quality=FOTO_CALIDAD, method=6)
+        print(f"OK → {rel}")
+        return rel
+    except Exception as e:
+        print(f"falló ({str(e)[:120]})")
+        return None
+
+
 FUENTES_FOTO_CON_LOGO = ("adnsur.com.ar",)
 
 
 def resolver_imagen(nota, fotos_propias, fotos_usadas):
-    """Jerarquía: página publicada (FIJA) > RSS > og:image > foto propia > Unsplash > fallback. Siempre ruta local."""
+    """Jerarquía: página publicada (FIJA) > medio de la nota > otro medio > web > archivo propio > IA > logo. Siempre ruta local."""
     nota_id = nota.get("id", "sin-id")
 
     # REGLA FIJA: el index siempre muestra la MISMA foto que la página de la nota.
@@ -2431,13 +2529,18 @@ def resolver_imagen(nota, fotos_propias, fotos_usadas):
     elif nota.get("skip_og_image"):
         print(f"    [{nota_id}] og:image omitida (fuente política) → Unsplash directo")
 
-    # La misma noticia en otro medio → su foto (antes que foto propia o Unsplash)
-    try:
-        otro = buscar_foto_otro_medio(nota, nota_id)
-        if otro:
-            return otro
-    except Exception as e:
-        print(f"    [{nota_id}] búsqueda en otro medio falló ({str(e)[:120]})")
+    # ORDEN DE FOTOS (Marto, 16/12/2026):
+    #   1) foto del medio de la nota (arriba)  2) la misma noticia en otro medio
+    #   3) búsqueda a fondo en la web de la misma foto  4) archivo propio  5) generar con IA
+    # Unsplash queda FUERA: buscar por tema traía fotos que parecen de la noticia y no lo son
+    # (un Van Gogh en la nota de Matices/INACH, 13/12/2026).
+    for paso, fn in (("otro medio", buscar_foto_otro_medio), ("búsqueda web", buscar_foto_web)):
+        try:
+            r = fn(nota, nota_id)
+            if r:
+                return r
+        except Exception as e:
+            print(f"    [{nota_id}] {paso} falló ({str(e)[:120]})")
 
     candidatas = candidatas_foto_propia(nota, fotos_propias, usadas=fotos_usadas)
     if candidatas:
@@ -2446,21 +2549,11 @@ def resolver_imagen(nota, fotos_propias, fotos_usadas):
             fotos_usadas.add(foto_propia)
             print(f"    [{nota_id}] foto propia: {foto_propia} ({motivo}) ✓")
             return foto_propia
-        print(f"    [{nota_id}] pool propio descartado ({motivo}) → Unsplash")
+        print(f"    [{nota_id}] archivo propio descartado ({motivo}) → IA")
 
-    # Unsplash SOLO con paisaje genérico de la Patagonia (16/12/2026): buscar por el tema
-    # ("retrato pintura antártica") traía fotos que parecen de la noticia y no lo son
-    # (un Van Gogh en la nota de Matices/INACH). Un paisaje no engaña al lector.
-    keywords = {"chile": "patagonia chile landscape",
-                "argentina": "patagonia argentina landscape"}.get(nota.get("pais", ""), "patagonia landscape")
-    print(f"    [{nota_id}] Unsplash (paisaje genérico): '{keywords}' ...", end=" ", flush=True)
-    url = buscar_imagen_unsplash(keywords, nota.get("pais", ""))
-    if url:
-        local = _descargar_imagen_externa(url, nota_id, "-unsplash")
-        if local:
-            print(f"OK → {local}")
-            return local
-    print("sin resultado")
+    ia = generar_foto_ia(nota, nota_id)
+    if ia:
+        return ia
 
     fallback = _foto_fallback(fotos_usadas)
     if fallback:
@@ -3819,6 +3912,9 @@ def generar_paginas_og(notas):
         imagen_block = (f'<img class="nota-imagen" src="{ea(imagen_abs)}" alt="{ea(titulo)}" '
                         f'width="{_iw}" height="{_ih}" fetchpriority="high" decoding="async"/>'
                         if imagen else '<div class="nota-imagen-placeholder"></div>')
+        if imagen and imagen.endswith("-ia.webp"):   # transparencia: foto generada con IA (paso 5)
+            imagen_block += ('<p style="margin:-24px 0 28px;font-size:12px;color:#5a6070;font-style:italic;">'
+                             'Imagen ilustrativa generada con IA.</p>')
 
         # SEO #2 — meta description recortada a ~155 chars en corte limpio de palabra
         # (la bajada completa sigue intacta en el cuerpo de la nota).
