@@ -169,7 +169,9 @@ PROMOS = {
             "En la vida real es más fácil: mirá de lejos, en silencio, y no les des de comer.\n\n"
             "¿Hasta qué día llegás? Dejanos tu puntaje en los comentarios 👇"
         ),
-        "cta": "🎮 Jugalo en globalpatagonia.org/arcade.html",
+        "cta": "🎮 Jugalo gratis",
+        "fb_tarjeta": True,   # Facebook: tarjeta de link (tocar la imagen abre el juego)
+        "cta_ig": "🎮 Jugalo gratis en globalpatagonia.org/guanacos (o entrá desde el link de la bio)",
         "hashtags": "#Patagonia #Guanaco #Chulengo #FaunaSilvestre #TurismoResponsable "
                     "#JuegosGratis #SurGlobal #GLOBALpatagonia",
     },
@@ -361,7 +363,7 @@ def cap_facebook(p):
 
 def cap_instagram(p):
     base = (f"{p['emoji']} {p['titulo']}\n\n{p['cuerpo']}\n\n"
-            f"{p['cta']} — link en la bio\n\n")
+            f"{p.get('cta_ig') or p['cta'] + ' — link en la bio'}\n\n")
     return (base + p["hashtags"])[:2200]
 
 
@@ -472,7 +474,7 @@ def pub_facebook(p):
     if not page_id:
         print("  Facebook: sin página, se omite."); return
     img = os.path.join(BASE_DIR, p["imagen"])
-    img = img if os.path.exists(img) else None
+    img = img if os.path.exists(img) and not p.get("fb_tarjeta") else None
     mensaje = cap_facebook(p)
     try:
         api = f"https://graph.facebook.com/v21.0/{page_id}"
