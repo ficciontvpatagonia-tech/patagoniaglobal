@@ -1998,8 +1998,8 @@ def _variantes_url_hd(url):
     return out
 
 
-def _urls_imagen_pagina(url_articulo):
-    """og:image / twitter:image del artículo fuente."""
+def _urls_imagen_pagina(url_articulo, cuerpo=True):
+    """og:image / twitter:image del artículo fuente (y, si cuerpo=True, las fotos del texto)."""
     import re
     if not url_articulo:
         return []
@@ -2019,7 +2019,7 @@ def _urls_imagen_pagina(url_articulo):
     # Fotos DENTRO del cuerpo del artículo (16/12/2026, Marto: "usar siempre la del medio").
     # Algunos medios (INACH, WordPress sin plugin SEO) no declaran og:image y solo tienen las
     # fotos en el texto → antes se caía a Unsplash (caso Matices/INACH: salió un Van Gogh).
-    for u in _imgs_cuerpo_articulo(html, url_articulo):
+    for u in _imgs_cuerpo_articulo(html, url_articulo) if cuerpo else []:
         if u not in urls:
             urls.append(u)
     return urls
@@ -2065,6 +2065,13 @@ def _imgs_cuerpo_articulo(html, url_articulo, maximo=4):
         low = src.lower().split("?")[0]
         if low.endswith((".svg", ".gif")) or any(x in low for x in _IMG_EXCLUIR):
             continue
+        # WordPress: imagen subida hace más de ~2 meses = aviso/adorno fijo del sitio, no la foto de la
+        # noticia (17/12/2026: salió un aviso de autos Recasur/Derco de 2023 en una nota de Aysén).
+        m = re.search(r'/uploads/(?:sites/\d+/)?(20\d\d)/(\d\d)/', low)
+        if m:
+            hoy = datetime.now()
+            if (hoy.year - int(m.group(1))) * 12 + hoy.month - int(m.group(2)) > 2:
+                continue
         if src not in out:
             out.append(src)
         if len(out) >= maximo:
@@ -2230,8 +2237,9 @@ def elegir_mejor_foto_fuente(nota, nota_id, urls_directas=None):
         return f"fotos/foto-{nota_id}.webp"
 
     urls = list(urls_directas or [])
-    for u in _urls_imagen_pagina(nota.get("url_original", "")) if not (nota.get("skip_og_image") or urls_directas) else []:
-        urls.append(u)
+    usar_pagina = not (nota.get("skip_og_image") or urls_directas)
+    if usar_pagina:
+        urls += _urls_imagen_pagina(nota.get("url_original", ""), cuerpo=False)
     rss = nota.get("imagen", "")
     if rss and str(rss).startswith("http"):
         urls.append(rss)
@@ -2239,7 +2247,13 @@ def elegir_mejor_foto_fuente(nota, nota_id, urls_directas=None):
     from PIL import Image
     import io, hashlib
     vistas, cand = set(), []
-    for u in urls:
+    # Primero la foto que el medio DECLARA como foto de la nota (og:image / RSS). Las del cuerpo solo
+    # si esa no sirve: antes competían por tamaño y ganaba un aviso más grande (17/12/2026).
+    def _tandas():
+        yield from urls
+        if usar_pagina and not cand:
+            yield from (u for u in _urls_imagen_pagina(nota.get("url_original", "")) if u not in urls)
+    for u in _tandas():
         for v in _variantes_url_hd(u):
             data = _bytes_imagen(v)
             if not data:
