@@ -2010,6 +2010,15 @@ def _urls_imagen_pagina(url_articulo, cuerpo=True):
     except Exception:
         return []
     urls = []
+    # ADN Sur: su og:image es una tarjeta con el logo encima; la foto limpia está en los datos
+    # estructurados (primaryImageOfPage) y en el cuerpo.
+    if "adnsur.com.ar" in url_articulo:
+        pat = r'https://adnsur-assets[^"\s]+?/720\.jpe?g'
+        m = re.search(r'"primaryImageOfPage".{0,200}?(' + pat + ')', html, re.DOTALL)
+        if m:
+            urls.append(m.group(1))
+        if cuerpo:
+            urls += [u for u in dict.fromkeys(re.findall(pat, html[max(html.lower().find("<h1"), 0):])) if u not in urls][:4]
     for prop in ("og:image:secure_url", "og:image", "twitter:image", "twitter:image:src"):
         for pat in (rf'<meta[^>]+(?:property|name)=["\']{prop}["\'][^>]+content=["\']([^"\']+)["\']',
                     rf'<meta[^>]+content=["\']([^"\']+)["\'][^>]+(?:property|name)=["\']{prop}["\']'):
@@ -2079,57 +2088,115 @@ def _imgs_cuerpo_articulo(html, url_articulo, maximo=4):
     return out
 
 
-def _foto_sin_marca_ajena(data):
-    """Visión (Claude). Devuelve {"limpia": bool, "marcas": [[x0,y0,x1,y1], ...]} con las cajas
-    (coordenadas 0–1 desde arriba-izquierda) de cada logo/marca de agua/banner/crédito/viñeta
-    de otro medio, o None si no se pudo evaluar (sin API) → el llamador decide."""
+_PROMPT_REVISION_FOTO = """Sos el editor fotográfico de un diario de la Patagonia argentina y chilena. Revisá si esta foto se puede publicar con esta noticia.
+
+NOTICIA: {TEMA}
+
+1) MARCAS: buscá elementos gráficos AGREGADOS sobre la foto: logo o marca de agua de un medio o agencia, franja con texto o titular, texto sobreimpreso, crédito impreso, marco. NO cuentan los carteles, uniformes, banderas, pantallas o letreros que son parte de la escena real. Cajas en coordenadas 0 a 1 desde la esquina superior izquierda. Un collage o captura de pantalla entera lleva una caja que cubre casi toda la imagen.
+2) "publicidad": true si la imagen es un aviso comercial, banner, flyer, afiche promocional, placa, logo o pieza de diseño (de cualquier marca, comercio, institución o evento) en vez de una foto periodística.
+3) "incompatible": true si la foto claramente NO puede ilustrar esta noticia: muestra otro tema, otro lugar reconocible u otro hecho; o un paisaje imposible para el lugar (montañas nevadas o palmeras tropicales en una noticia de la costa atlántica patagónica); o es una imagen genérica sin relación con el asunto. Retratos o actos con protagonistas de la noticia, el lugar del hecho, o gente, objetos y vehículos del tema SÍ sirven: false. Ante una duda razonable: false.
+4) "relacion": de 0 a 3, cuánto ilustra ESTA noticia. 3 = muestra el hecho, su lugar o sus protagonistas; 2 = muestra claramente el tema concreto; 1 = vínculo flojo o genérico (un patrullero, un paisaje cualquiera, gente sin relación clara); 0 = nada que ver.
+5) "fondo_medio": true si es una toma de estudio de radio, TV o redacción con el logo del propio medio de fondo.
+6) "cabeza_cortada": true si a la persona principal se le corta la cabeza o la cara contra el borde.
+
+Respondé SOLO con JSON: {"limpia": true|false, "marcas": [{"que": "...", "caja": [x0, y0, x1, y1]}], "publicidad": false, "incompatible": false, "relacion": 3, "fondo_medio": false, "cabeza_cortada": false, "motivo": "máximo 12 palabras"}"""
+
+MODELO_REVISION_FOTO = "anthropic/claude-haiku-5.5"   # vía fal.ai (secreto FAL_KEY); ~US$0,0003 por foto
+
+
+def _vision_fal(prompt, b64):
+    if not FAL_KEY:
+        raise RuntimeError("sin FAL_KEY")
+    body = json.dumps({"model": MODELO_REVISION_FOTO, "prompt": prompt,
+                       "image_urls": ["data:image/jpeg;base64," + b64]}).encode()
+    req = urllib.request.Request("https://fal.run/openrouter/router/vision", data=body, method="POST",
+                                 headers={"Authorization": f"Key {FAL_KEY}", "Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=60) as resp:
+        return json.loads(resp.read())["output"]
+
+
+def _vision_anthropic(prompt, b64):
+    client = anthropic.Anthropic(api_key=API_KEY)
+    r = client.messages.create(
+        model="claude-haiku-4-5", max_tokens=500,
+        messages=[{"role": "user", "content": [
+            {"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": b64}},
+            {"type": "text", "text": prompt}]}])
+    return r.content[0].text
+
+
+def _revisar_foto(data, nota=None):
+    """CONTROL DE FOTOS (17/12/2026, Marto: "que no haya fotos erradas en las notas, menos publicitarias").
+    Un modelo de visión mira la foto JUNTO con el título de la noticia. Devuelve dict con limpia, marcas
+    (cajas 0–1), publicidad, incompatible, relacion (0–3), fondo_medio, cabeza_cortada y motivo; o None si
+    ningún proveedor respondió. Antes dependía solo del crédito de Anthropic y, agotado, pasaba cualquier
+    foto: aviso de autos en una nota de jardines, Torres del Paine en una de Rada Tilly."""
+    import base64, io
+    from PIL import Image
+    nota = nota or {}
+    tema = f"{nota.get('titulo', '')}. {nota.get('bajada', '')}".strip()[:700]
     try:
-        import base64, io
-        from PIL import Image
         im = Image.open(io.BytesIO(data)).convert("RGB")
         im.thumbnail((900, 900))
         buf = io.BytesIO()
-        im.save(buf, "JPEG", quality=75)
+        im.save(buf, "JPEG", quality=78)
         b64 = base64.b64encode(buf.getvalue()).decode()
-        client = anthropic.Anthropic(api_key=API_KEY)
-        r = client.messages.create(
-            model="claude-sonnet-4-6", max_tokens=300,
-            messages=[{"role": "user", "content": [
-                {"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": b64}},
-                {"type": "text", "text": (
-                    "Sos el editor fotográfico de un diario. Buscá en la imagen elementos gráficos AGREGADOS sobre la "
-                    "foto: logo o marca de agua de un medio o agencia, banner o franja con texto/titular, cualquier letra, palabra o texto sobreimpreso, crédito "
-                    "impreso, viñeta o borde oscurecido, marco. Respondé SOLO con JSON: "
-                    '{"limpia": true|false, "marcas": [{"que": "...", "caja": [x0, y0, x1, y1]}]} '
-                    "con cada caja en coordenadas normalizadas 0 a 1 desde la esquina superior izquierda "
-                    "(x0<x1, y0<y1), ajustada a todo el elemento. Si no hay ninguno: "
-                    '{"limpia": true, "marcas": []}. Un collage o captura de pantalla entera es limpia=false '
-                    "con una caja que cubra casi toda la imagen. "
-                    "ADEMÁS agregá dos campos booleanos al JSON: "
-                    '"fondo_medio": true si la foto es una toma de estudio/redacción/radio/TV con el logo o cartel '
-                    "del propio medio como fondo (por ejemplo un fondo rojo con el logo de un diario o radio, como Tiempo 97.5 FM, detrás de "
-                    'una persona entrevistada), aunque el logo sea parte de la escena; y "cabeza_cortada": true si '
-                    "a alguna persona se le corta la cabeza o la cara contra el borde de la imagen.")},
-            ]}])
-        txt = r.content[0].text.strip()
-        i, j = txt.find("{"), txt.rfind("}") + 1
-        d = json.loads(txt[i:j])
-        cajas = []
-        for m in d.get("marcas") or []:
-            c = m.get("caja") if isinstance(m, dict) else None
-            if c and len(c) == 4:
-                x0, y0, x1, y1 = [max(0.0, min(1.0, float(v))) for v in c]
-                if x1 > x0 and y1 > y0:
-                    cajas.append([x0, y0, x1, y1])
-        fondo_medio = bool(d.get("fondo_medio"))
-        if fondo_medio:                                  # estudio con logo del propio medio: no se arregla recortando
-            cajas = [[0.0, 0.0, 1.0, 1.0]]
-        limpia = bool(d.get("limpia")) and not cajas
-        return {"limpia": limpia, "marcas": cajas, "fondo_medio": fondo_medio,
-                "cabeza_cortada": bool(d.get("cabeza_cortada"))}
     except Exception as e:
-        print(f"[visión no disponible: {str(e)[:220]}]", end=" ")
+        print(f"[foto ilegible: {str(e)[:80]}]", end=" ")
         return None
+    prompt = _PROMPT_REVISION_FOTO.replace("{TEMA}", tema or "(sin título)")
+    for nombre, fn in (("fal", _vision_fal), ("fal", _vision_fal), ("anthropic", _vision_anthropic)):
+        try:
+            txt = fn(prompt, b64)
+            d = json.loads(txt[txt.find("{"):txt.rfind("}") + 1])
+            cajas = []
+            for m in d.get("marcas") or []:
+                c = m.get("caja") if isinstance(m, dict) else None
+                if c and len(c) == 4:
+                    x0, y0, x1, y1 = [max(0.0, min(1.0, float(v))) for v in c]
+                    if x1 > x0 and y1 > y0:
+                        cajas.append([x0, y0, x1, y1])
+            fondo = bool(d.get("fondo_medio"))
+            if fondo:                                # estudio con logo del propio medio: no se arregla recortando
+                cajas = [[0.0, 0.0, 1.0, 1.0]]
+            return {"limpia": not cajas, "marcas": cajas, "fondo_medio": fondo,
+                    "publicidad": bool(d.get("publicidad")), "incompatible": bool(d.get("incompatible")),
+                    "relacion": int(d.get("relacion", 0)), "cabeza_cortada": bool(d.get("cabeza_cortada")),
+                    "motivo": str(d.get("motivo", ""))[:120]}
+        except Exception as e:
+            print(f"[revisión {nombre} falló: {str(e)[:120]}]", end=" ")
+    print("::warning::Revisión de fotos sin servicio (fal.ai y Anthropic): solo se aceptan fotos declaradas por el medio")
+    return None
+
+
+def _motivo_rechazo(res, declarada):
+    """Por qué NO se puede usar la foto ('' = se puede). declarada: es la foto que el propio medio marcó
+    como la de esa noticia; las demás (cuerpo, web, archivo, IA) tienen que demostrar que corresponden."""
+    if res is None:
+        return "" if declarada else "sin revisión no se usa una foto no declarada por el medio"
+    if res["publicidad"]:
+        return f"PUBLICIDAD ({res['motivo']})"
+    if res["incompatible"]:
+        return f"no corresponde a la noticia ({res['motivo']})"
+    if not declarada and res["relacion"] < 2:
+        return f"relación floja con la noticia ({res['motivo']})"
+    return ""
+
+
+def _revisar_archivo(rel, nota):
+    """Control de una foto ya guardada en fotos/ (archivo propio, IA, galería). True = se puede usar."""
+    try:
+        with open(os.path.join(os.path.dirname(__file__), rel), "rb") as f:
+            res = _revisar_foto(f.read(), nota)
+    except Exception as e:
+        print(f"[no se pudo leer {rel}: {str(e)[:80]}]", end=" ")
+        return False
+    motivo = _motivo_rechazo(res, declarada=False)
+    if not motivo and res["marcas"]:
+        motivo = "tiene logo o texto sobreimpreso"
+    if motivo:
+        print(f"    [control] {os.path.basename(rel)} ✗ {motivo}")
+    return not motivo
 
 
 def _recorte_minimo(size, marcas, margen=0.02, max_lado=0.25, min_area=0.70):
@@ -2230,30 +2297,41 @@ def _guardar_foto_nota(data, nota_id, url_fuente=""):
 
 def elegir_mejor_foto_fuente(nota, nota_id, urls_directas=None):
     """Devuelve ruta local de la mejor foto de la fuente o None (→ sigue la cadena).
-    urls_directas: lista de URLs de imagen ya encontradas (paso 3, búsqueda en la web)."""
+    urls_directas: lista de URLs de imagen ya encontradas (paso 3, búsqueda en la web).
+    Primero la foto que el medio DECLARA como la de la nota (og:image / RSS); si no sirve, las del cuerpo,
+    con control más estricto (ahí se cuelan avisos y notas relacionadas)."""
     base = os.path.dirname(__file__)
     ya = os.path.join(base, "fotos", f"foto-{nota_id}.webp")
     if os.path.exists(ya):
         return f"fotos/foto-{nota_id}.webp"
 
-    urls = list(urls_directas or [])
-    usar_pagina = not (nota.get("skip_og_image") or urls_directas)
-    if usar_pagina:
-        urls += _urls_imagen_pagina(nota.get("url_original", ""), cuerpo=False)
+    if urls_directas:
+        return _elegir_entre(urls_directas, nota, nota_id, declarada=False)
+    url_nota = nota.get("url_original", "")
+    usar_pagina = not nota.get("skip_og_image")
+    declaradas = _urls_imagen_pagina(url_nota, cuerpo=False) if usar_pagina else []
     rss = nota.get("imagen", "")
     if rss and str(rss).startswith("http"):
-        urls.append(rss)
+        declaradas.append(rss)
+    # Medios que suelen imprimir su logo: solo con control estricto (nunca sin revisión).
+    con_logo = any(d in str(url_nota).lower() for d in FUENTES_FOTO_CON_LOGO)
+    tandas = [(declaradas, not con_logo and not nota.get("_estricta"))]   # otro medio: también estricto
+    if usar_pagina:
+        tandas.append(([u for u in _urls_imagen_pagina(url_nota) if u not in declaradas], False))
+    for urls, declarada in tandas:
+        if urls:
+            ruta = _elegir_entre(urls, nota, nota_id, declarada)
+            if ruta:
+                return ruta
+    return None
 
+
+def _elegir_entre(urls, nota, nota_id, declarada):
+    """De una lista de URLs, la foto más grande que pase el control (_revisar_foto). None si ninguna pasa."""
     from PIL import Image
     import io, hashlib
     vistas, cand = set(), []
-    # Primero la foto que el medio DECLARA como foto de la nota (og:image / RSS). Las del cuerpo solo
-    # si esa no sirve: antes competían por tamaño y ganaba un aviso más grande (17/12/2026).
-    def _tandas():
-        yield from urls
-        if usar_pagina and not cand:
-            yield from (u for u in _urls_imagen_pagina(nota.get("url_original", "")) if u not in urls)
-    for u in _tandas():
+    for u in urls:
         for v in _variantes_url_hd(u):
             data = _bytes_imagen(v)
             if not data:
@@ -2272,7 +2350,8 @@ def elegir_mejor_foto_fuente(nota, nota_id, urls_directas=None):
     if not cand:
         print("sin candidatas ≥600×400")
         return None
-    cand.sort(key=lambda c: c[0], reverse=True)
+    if declarada:                                   # cuerpo/web: se respeta el orden del medio o del buscador
+        cand.sort(key=lambda c: c[0], reverse=True)
     print(f"{len(cand)} candidata(s): " + ", ".join(f"{c[1]}×{c[2]}" for c in cand), end=" · ")
 
     # Tiempo Sur: sus fotos de estudio (fondo rojo con el logo "Tiempo 97.5 FM" de su propia radio/redacción)
@@ -2295,9 +2374,17 @@ def elegir_mejor_foto_fuente(nota, nota_id, urls_directas=None):
             print("→ alternativa (foto propia/Unsplash por tema)")
             return None
 
-    elegida = None
-    for area, w, hh, v, data in cand[:3]:
-        res = _foto_sin_marca_ajena(data)
+    elegida = reserva = None
+    for area, w, hh, v, data in cand[:4]:
+        res = _revisar_foto(data, nota)
+        motivo = _motivo_rechazo(res, declarada)
+        if motivo:
+            print(f"{w}×{hh} ✗ {motivo}", end=" · ")
+            continue
+        if res is not None and res["limpia"] and res["cabeza_cortada"]:   # solo si no hay otra mejor
+            print(f"{w}×{hh} cabeza cortada, queda de reserva", end=" · ")
+            reserva = reserva or (w, hh, v, data)
+            continue
         if res is None or res["limpia"]:
             elegida = (w, hh, v, data)
             break
@@ -2305,7 +2392,7 @@ def elegir_mejor_foto_fuente(nota, nota_id, urls_directas=None):
         box = _recorte_minimo((w, hh), res["marcas"])
         if box:
             data2, tam2 = _aplicar_recorte_sin_perdida(data, box)
-            res2 = _foto_sin_marca_ajena(data2)
+            res2 = _revisar_foto(data2, nota)
             if res2 is not None and res2.get("cabeza_cortada"):
                 print(f"{w}×{hh} el recorte corta una cabeza ✗", end=" · ")
             elif res2 is None or res2["limpia"]:
@@ -2313,8 +2400,9 @@ def elegir_mejor_foto_fuente(nota, nota_id, urls_directas=None):
                 elegida = (tam2[0], tam2[1], v, data2)
                 break
         print(f"{w}×{hh} con marca ajena sin arreglo ✗", end=" · ")
+    elegida = elegida or reserva
     if not elegida:
-        print("todas con marca ajena → alternativa")
+        print("ninguna pasa el control → alternativa")
         return None
     w, hh, v, data = elegida
     ruta, tam = _guardar_foto_nota(data, nota_id, v)
@@ -2375,14 +2463,12 @@ def buscar_foto_otro_medio(nota, nota_id):
         dom = urllib.parse.urlparse(u).netloc.replace("www.", "")
         if not u.startswith("http") or not dom or dom == dom_fuente:
             continue
-        if any(d in dom for d in FUENTES_FOTO_CON_LOGO):
-            continue
         comunes = clave & _palabras_clave_titulo(tit)
         if len(comunes) < 3 or len(comunes) < 0.4 * min(len(clave), len(_palabras_clave_titulo(tit)) or 1):
             continue
         probados += 1
         print(f"\n      → {dom}: «{tit[:70]}» ...", end=" ", flush=True)
-        ruta = elegir_mejor_foto_fuente(dict(nota, url_original=u, imagen="", skip_og_image=False), nota_id)
+        ruta = elegir_mejor_foto_fuente(dict(nota, url_original=u, imagen="", skip_og_image=False, _estricta=True), nota_id)
         if ruta:
             return ruta
         if probados >= 3:
@@ -2503,14 +2589,8 @@ def resolver_imagen(nota, fotos_propias, fotos_usadas):
         print(f"    [{nota_id}] foto fijada desde página publicada → {publicada}")
         return publicada
 
-    # Medios cuyas fotos traen SIEMPRE logo/texto sobreimpreso (ADN Sur: logo + firma + leyenda).
-    # Regla sin visión (Marto, 09/12/2026): nunca usar su foto → foto propia del tema / Unsplash.
-    if any(d in str(nota.get("url_original", "")).lower() for d in FUENTES_FOTO_CON_LOGO):
-        print(f"    [{nota_id}] fuente con logo en sus fotos → alternativa (foto propia / Unsplash)")
-        nota = dict(nota, imagen="", skip_og_image=True)
-        mejor = None
-    else:
-        mejor = "_buscar"
+    original = dict(nota)
+    mejor = "_buscar"
     # Foto de la fuente: la de mayor resolución, sin marcas de otros medios (ver bloque FOTO DE NOTA)
     if mejor: print(f"    [{nota_id}] foto fuente (mejor resolución)...", end=" ", flush=True)
     try:
@@ -2518,30 +2598,10 @@ def resolver_imagen(nota, fotos_propias, fotos_usadas):
         if mejor:
             return mejor
         if not nota.get("skip_og_image"):
-            print("    → sin foto de fuente utilizable; alternativas (foto propia / Unsplash)")
+            print("    → sin foto de fuente utilizable; se busca en otros medios")
         nota = dict(nota, imagen="", skip_og_image=True)   # ya evaluadas: no repetir el flujo viejo
     except Exception as e:
         print(f"falló ({e}) → flujo anterior")
-
-    rss_url = nota.get("imagen", "")
-    if rss_url and str(rss_url).startswith("http"):
-        print(f"    [{nota_id}] imagen RSS...", end=" ", flush=True)
-        local = _descargar_imagen_externa(rss_url, nota_id, "-rss")
-        if local:
-            print(f"OK → {local}")
-            return local
-        print("falló/descartada → buscando alternativa")
-
-    url_original = nota.get("url_original", "")
-    if url_original and not nota.get("skip_og_image"):
-        print(f"    [{nota_id}] og:image fuente...", end=" ", flush=True)
-        og_img = extraer_og_image(url_original, nota_id)
-        if og_img:
-            print(f"OK → {og_img}")
-            return og_img
-        print("no encontrada")
-    elif nota.get("skip_og_image"):
-        print(f"    [{nota_id}] og:image omitida (fuente política) → Unsplash directo")
 
     # ORDEN DE FOTOS (Marto, 16/12/2026):
     #   1) foto del medio de la nota (arriba)  2) la misma noticia en otro medio
@@ -2556,9 +2616,22 @@ def resolver_imagen(nota, fotos_propias, fotos_usadas):
         except Exception as e:
             print(f"    [{nota_id}] {paso} falló ({str(e)[:120]})")
 
+    # Notas marcadas "declaraciones de políticos": se saltea su foto al principio, pero una foto real del
+    # hecho es mejor que un dibujo de IA o una de archivo (casos nodo meteorológico y aviones de Chubut).
+    if original.get("skip_og_image"):
+        print(f"    [{nota_id}] foto de la fuente (protagonistas)...", end=" ", flush=True)
+        try:
+            r = elegir_mejor_foto_fuente(dict(original, skip_og_image=False), nota_id)
+            if r:
+                return r
+        except Exception as e:
+            print(f"falló ({str(e)[:120]})")
+
     candidatas = candidatas_foto_propia(nota, fotos_propias, usadas=fotos_usadas)
     if candidatas:
         foto_propia, motivo = elegir_foto_propia_claude(nota, candidatas)
+        if foto_propia and not _revisar_archivo(foto_propia, nota):
+            foto_propia, motivo = None, "no pasó el control"
         if foto_propia:
             fotos_usadas.add(foto_propia)
             print(f"    [{nota_id}] foto propia: {foto_propia} ({motivo}) ✓")
@@ -2566,8 +2639,10 @@ def resolver_imagen(nota, fotos_propias, fotos_usadas):
         print(f"    [{nota_id}] archivo propio descartado ({motivo}) → IA")
 
     ia = generar_foto_ia(nota, nota_id)
-    if ia:
+    if ia and _revisar_archivo(ia, nota):
         return ia
+    if ia:
+        os.remove(os.path.join(os.path.dirname(__file__), ia))
 
     fallback = _foto_fallback(fotos_usadas)
     if fallback:
@@ -3349,7 +3424,7 @@ def main():
     for nota in notas_con_imagen:
         url = nota.get("url_original", "")
         if url and url.startswith("http"):
-            galeria = extraer_galeria_articulo(url, nota["id"])
+            galeria = [g for g in extraer_galeria_articulo(url, nota["id"]) if _revisar_archivo(g, nota)]
             if galeria:
                 nota["galeria"] = galeria
                 print(f"    [{nota['id']}] galería: {len(galeria)} foto(s)")

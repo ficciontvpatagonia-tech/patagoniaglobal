@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: write
+  actions: write   # para lanzar el deploy antes de publicar en redes
 
 # Nunca dos corridas de noticias a la vez (se pisarían los JSON y el push)
 concurrency:
@@ -161,8 +162,26 @@ jobs:
             echo "::warning::PageSpeed mobile degradado: $SCORE/100"
           fi
 
-      - name: Esperar propagación GitHub Pages
-        run: sleep 90
+      # 17/12/2026: desde el deploy propio (11/12) el sitio recién se publicaba al TERMINAR este workflow,
+      # así que Facebook no encontraba la nota e Instagram no encontraba la foto. Ahora se lanza el deploy
+      # acá y se espera a que la versión nueva de noticias.json y las tarjetas de Instagram estén online.
+      - name: Publicar el sitio y esperar que esté online
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh workflow run deploy-pages.yml --ref main
+          TAPA=$(python3 -c "import json;print(json.load(open('noticias.json'))['tapa']['id'])")
+          for i in $(seq 1 40); do
+            sleep 15
+            ok=1
+            curl -sf "https://globalpatagonia.org/notas/$TAPA.html?v=$RANDOM" -o /dev/null || ok=0
+            for f in $(git ls-files 'fotos/*_ig.jpg'); do
+              curl -sfI "https://globalpatagonia.org/$f" -o /dev/null || ok=0
+            done
+            if [ $ok = 1 ]; then echo "Online después de $((i*15)) s"; exit 0; fi
+          done
+          echo "::warning::El sitio no quedó online en 10 minutos; Facebook/Instagram pueden fallar"
 
       # 23/11/2026: Facebook se publica acá (después del deploy) como TARJETA DE LINK,
       # porque Facebook arma la tarjeta leyendo la nota online. Tapa + 1ª secundaria.
