@@ -2416,10 +2416,15 @@ entre sobre este esta estos estas fue son ser han hay será tiene tras durante s
 año años nuevo nueva hoy ayer""".split())
 
 
-def _palabras_clave_titulo(txt):
+def _sin_tildes(txt):
+    """Minúsculas sin tildes. SIEMPRE antes de separar en palabras: si se separa primero, "arsénico" queda
+    "arse"+"nico" y se pierde en la búsqueda (23/12/2026: tapa de PECOM y glider del INACH salieron con el logo)."""
     t = unicodedata.normalize("NFKD", str(txt).lower())
-    t = "".join(ch for ch in t if not unicodedata.combining(ch))
-    return {w for w in re.findall(r"[a-z0-9]+", t) if len(w) > 3 and w not in _STOP_TIT}
+    return "".join(ch for ch in t if not unicodedata.combining(ch))
+
+
+def _palabras_clave_titulo(txt):
+    return {w for w in re.findall(r"[a-z0-9]+", _sin_tildes(txt)) if len(w) > 3 and w not in _STOP_TIT}
 
 
 def buscar_foto_otro_medio(nota, nota_id):
@@ -2436,13 +2441,18 @@ def buscar_foto_otro_medio(nota, nota_id):
     # Palabras del título en su orden (los nombres propios suelen ir primero); Bing exige
     # todas → si no hay resultados se reintenta con menos palabras.
     orden = []
-    for w in re.findall(r"\w+", unicodedata.normalize("NFKD", titulo.lower())):
-        w = "".join(ch for ch in w if not unicodedata.combining(ch))
+    for w in re.findall(r"[a-z0-9]+", _sin_tildes(titulo)):
         if w in clave and w not in orden:
             orden.append(w)
-    items = []
-    for n in (6, 4, 3):
-        q = " ".join(orden[:n])
+    # Se prueba con cada vez menos palabras hasta dar con una foto: que el buscador devuelva algo no
+    # alcanza, tiene que ser la misma noticia.
+    probados, vistos, previas = 0, set(), set()
+    # También el final del título, donde suele estar lo más específico ("mision glider antartica").
+    for palabras in (orden[:6], orden[:4], orden[-3:], orden[:3], orden[:2]):
+        q = " ".join(palabras)
+        if q in previas:
+            continue
+        previas.add(q)
         print(f"    [{nota_id}] misma noticia en otro medio: '{q}' ...", end=" ", flush=True)
         try:
             req = urllib.request.Request(
@@ -2451,28 +2461,26 @@ def buscar_foto_otro_medio(nota, nota_id):
                 items = list(ET.fromstring(resp.read()).iter("item"))
         except Exception as e:
             print(f"búsqueda falló ({str(e)[:80]})")
-            return None
-        if items or len(orden) <= n:
-            break
-        print("sin resultados")
-    probados = 0
-    for item in items:
-        tit = item.findtext("title") or ""
-        link = item.findtext("link") or ""
-        u = urllib.parse.parse_qs(urllib.parse.urlparse(link).query).get("url", [link])[0]
-        dom = urllib.parse.urlparse(u).netloc.replace("www.", "")
-        if not u.startswith("http") or not dom or dom == dom_fuente:
             continue
-        comunes = clave & _palabras_clave_titulo(tit)
-        if len(comunes) < 3 or len(comunes) < 0.4 * min(len(clave), len(_palabras_clave_titulo(tit)) or 1):
-            continue
-        probados += 1
-        print(f"\n      → {dom}: «{tit[:70]}» ...", end=" ", flush=True)
-        ruta = elegir_mejor_foto_fuente(dict(nota, url_original=u, imagen="", skip_og_image=False, _estricta=True), nota_id)
-        if ruta:
-            return ruta
-        if probados >= 3:
-            break
+        print(f"{len(items)} resultado(s)")
+        for item in items:
+            tit = item.findtext("title") or ""
+            link = item.findtext("link") or ""
+            u = urllib.parse.parse_qs(urllib.parse.urlparse(link).query).get("url", [link])[0]
+            dom = urllib.parse.urlparse(u).netloc.replace("www.", "")
+            if not u.startswith("http") or not dom or dom == dom_fuente or u in vistos:
+                continue
+            comunes = clave & _palabras_clave_titulo(tit)
+            if len(comunes) < 3 or len(comunes) < 0.4 * min(len(clave), len(_palabras_clave_titulo(tit)) or 1):
+                continue
+            vistos.add(u)
+            probados += 1
+            print(f"      → {dom}: «{tit[:70]}» ...", end=" ", flush=True)
+            ruta = elegir_mejor_foto_fuente(dict(nota, url_original=u, imagen="", skip_og_image=False, _estricta=True), nota_id)
+            if ruta:
+                return ruta
+            if probados >= 5:
+                return None
     if not probados:
         print("ningún otro medio con la misma noticia")
     return None
@@ -2492,8 +2500,7 @@ def buscar_foto_web(nota, nota_id):
     if len(clave) < 3:
         return None
     orden = []
-    for w in re.findall(r"\w+", unicodedata.normalize("NFKD", titulo.lower())):
-        w = "".join(ch for ch in w if not unicodedata.combining(ch))
+    for w in re.findall(r"[a-z0-9]+", _sin_tildes(titulo)):
         if w in clave and w not in orden:
             orden.append(w)
     for n in (6, 4):
