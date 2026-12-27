@@ -2047,7 +2047,7 @@ def _urls_imagen_pagina(url_articulo, cuerpo=True):
 
 
 _IMG_EXCLUIR = ("logo", "icon", "avatar", "gravatar", "emoji", "banner", "publicidad", "sponsor",
-                "/ads/", "pixel", "spinner", "placeholder", "favicon", "whatsapp", "facebook", "twitter")
+                "/ads/", "pixel", "spinner", "placeholder", "favicon", "whatsapp-icon", "whatsapp.", "facebook", "twitter")   # "WhatsApp-Image-2026…" SÍ es una foto
 
 
 def _imgs_cuerpo_articulo(html, url_articulo, maximo=4):
@@ -2137,6 +2137,35 @@ def _vision_anthropic(prompt, b64):
     return r.content[0].text
 
 
+_PROMPT_SEGUNDA_MIRADA = """Mirá esta foto de prensa. Otro revisor cree que tiene logos o textos AGREGADOS POR EDICIÓN, pero suele confundirse con carteles reales. Decidí vos.
+
+ESCENA (no es problema): todo lo que estaba físicamente en el lugar cuando se sacó la foto: pantalla gigante o proyección detrás de la gente, telón, banner, pendón, bandera, cartel, afiche o diploma en la mano, mantel, uniforme, vehículo, micrófono con logo. Señales: gente u objetos lo tapan en parte, tiene perspectiva, bordes, estructura o luz del lugar.
+AGREGADO (es problema): marca de agua, sello, logo, franja, titular o crédito puesto digitalmente ENCIMA de la foto terminada. Señales: flota plano sobre la imagen, suele estar en una esquina o al pie, nada de la escena lo tapa, no sigue la perspectiva.
+"es_pieza": true solo si la imagen ENTERA es un aviso, flyer, afiche, placa, collage o captura, y no una foto de un lugar real con gente u objetos (aunque en esa foto se vea un cartel o una pantalla).
+
+Respondé SOLO con JSON. Primero enumerá cada logo o texto visible: {"elementos": [{"que": "...", "tipo": "escena" | "agregado", "caja": [x0, y0, x1, y1]}], "es_pieza": false}. Cajas de 0 a 1 desde la esquina superior izquierda."""
+
+
+def _segunda_mirada(b64):
+    """Antes de descartar una foto por "logo" o "publicidad", se confirma si eso está pegado encima o es
+    parte de la escena. 27/12/2026: la foto del acto de Sercotec Aysén se rechazaba siempre por la pantalla
+    gigante del escenario, y la nota salió con el logo. Devuelve (cajas agregadas, es_pieza) o None."""
+    for _ in range(3):
+        try:
+            txt = _vision_fal(_PROMPT_SEGUNDA_MIRADA, b64)
+            d = json.loads(txt[txt.find("{"):txt.rfind("}") + 1])
+            cajas = []
+            for e in d["elementos"]:
+                if e.get("tipo") == "agregado":
+                    x0, y0, x1, y1 = [max(0.0, min(1.0, float(v))) for v in e["caja"]]
+                    if x1 > x0 and y1 > y0:
+                        cajas.append([x0, y0, x1, y1])
+            return cajas, bool(d.get("es_pieza"))
+        except Exception as e:
+            print(f"[segunda mirada falló: {str(e)[:80]}]", end=" ")
+    return None
+
+
 def _revisar_foto(data, nota=None):
     """CONTROL DE FOTOS (17/12/2026, Marto: "que no haya fotos erradas en las notas, menos publicitarias").
     Un modelo de visión mira la foto JUNTO con el título de la noticia. Devuelve dict con limpia, marcas
@@ -2169,10 +2198,17 @@ def _revisar_foto(data, nota=None):
                     if x1 > x0 and y1 > y0:
                         cajas.append([x0, y0, x1, y1])
             fondo = bool(d.get("fondo_medio"))
+            publicidad = bool(d.get("publicidad"))
+            if (cajas or publicidad) and not fondo:
+                segunda = _segunda_mirada(b64)
+                if segunda is not None:
+                    if (cajas and not segunda[0]) or (publicidad and not segunda[1]):
+                        print("[segunda mirada: el cartel o logo es parte de la escena]", end=" ")
+                    cajas, publicidad = segunda
             if fondo:                                # estudio con logo del propio medio: no se arregla recortando
                 cajas = [[0.0, 0.0, 1.0, 1.0]]
             return {"limpia": not cajas, "marcas": cajas, "fondo_medio": fondo,
-                    "publicidad": bool(d.get("publicidad")), "incompatible": bool(d.get("incompatible")),
+                    "publicidad": publicidad, "incompatible": bool(d.get("incompatible")),
                     "relacion": int(d.get("relacion", 0)), "cabeza_cortada": bool(d.get("cabeza_cortada")),
                     "motivo": str(d.get("motivo", ""))[:120]}
         except Exception as e:
@@ -2195,7 +2231,7 @@ def _motivo_rechazo(res, declarada):
     return ""
 
 
-def _revisar_archivo(rel, nota):
+def _revisar_archivo(rel, nota, motivos=None):
     """Control de una foto ya guardada en fotos/ (archivo propio, IA, galería). True = se puede usar."""
     try:
         with open(os.path.join(os.path.dirname(__file__), rel), "rb") as f:
@@ -2208,6 +2244,8 @@ def _revisar_archivo(rel, nota):
         motivo = "tiene logo o texto sobreimpreso"
     if motivo:
         print(f"    [control] {os.path.basename(rel)} ✗ {motivo}")
+        if motivos is not None:
+            motivos.append(motivo)
     return not motivo
 
 
@@ -2439,6 +2477,88 @@ def _palabras_clave_titulo(txt):
     return {w for w in re.findall(r"[a-z0-9]+", _sin_tildes(txt)) if len(w) > 3 and w not in _STOP_TIT}
 
 
+def _preguntar_texto(prompt, max_tokens=300):
+    """Pregunta corta de texto: el proveedor de siempre y, si falla, fal.ai."""
+    try:
+        return llamar_llm([{"role": "user", "content": prompt}], max_tokens=max_tokens)
+    except Exception as e:
+        if not FAL_KEY:
+            raise
+        print(f"[texto por fal.ai: {str(e)[:60]}]", end=" ")
+        req = urllib.request.Request(
+            "https://fal.run/openrouter/router", method="POST",
+            data=json.dumps({"model": MODELO_REVISION_FOTO, "prompt": prompt}).encode(),
+            headers={"Authorization": f"Key {FAL_KEY}", "Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            return json.loads(resp.read())["output"].strip()
+
+
+def _nombres_propios(nota, maximo=3):
+    """Nombres propios de 2+ palabras de la nota (programa, festival, barco, persona), los más largos
+    primero. Cada medio titula distinto, pero el nombre se repite: "Aysén Reactívate Multisectorial"."""
+    txt = f"{nota.get('bajada', '')} {re.sub('<[^>]+>', ' ', str(nota.get('cuerpo', '')))}"
+    txt = txt.split("Lectura GLOBALpatagonia")[0]
+    pal = r"[A-ZÁÉÍÓÚÑ][A-Za-zÁÉÍÓÚÑÜáéíóúñü]{2,}"
+    conteo = {}
+    for m in re.finditer(rf"{pal}(?:\s+(?:de\s+|del\s+|la\s+)*{pal})+", txt):
+        n = _sin_tildes(re.sub(r"\s+", " ", m.group(0)))
+        conteo[n] = conteo.get(n, 0) + 1
+    fuente = _sin_tildes(nota.get("fuente", ""))
+    orden = sorted((n for n in conteo if n not in fuente and "patagonia" != n),
+                   key=lambda n: (-min(len(_palabras_clave_titulo(n)), 4), -conteo[n]))
+    return orden[:maximo]
+
+
+def _misma_noticia(nota, items):
+    """De [(título, resumen, url)], las que cuentan EL MISMO HECHO que la nota (lo decide el modelo de texto)."""
+    if not items:
+        return []
+    lista = "\n".join(f"{i}. {t} — {re.sub('<[^>]+>', ' ', d)[:200]}" for i, (t, d, _) in enumerate(items, 1))
+    prompt = ("¿Cuáles de estas publicaciones cuentan EXACTAMENTE el mismo hecho que la nota (mismo acto, "
+              "anuncio o suceso), y no solo el mismo tema o lugar? Ante la duda, no la incluyas.\n\n"
+              f"NOTA: {nota.get('titulo', '')}. {nota.get('bajada', '')}\n\nPUBLICACIONES:\n{lista}\n\n"
+              "Respondé SOLO con una lista JSON de números, por ejemplo [1, 3], o [].")
+    try:
+        txt = _preguntar_texto(prompt, 100)
+        nums = json.loads(re.search(r"\[[\d,\s]*\]", txt).group(0))
+        return [items[n - 1] for n in nums if 0 < n <= len(items)]
+    except Exception as e:
+        print(f"[no se pudo comparar noticias: {str(e)[:80]}]", end=" ")
+        return []
+
+
+def _foto_por_nombre_propio(nota, nota_id, dom_fuente, vistos):
+    import xml.etree.ElementTree as ET
+    probados = 0
+    for q in _nombres_propios(nota):
+        print(f"    [{nota_id}] misma noticia por nombre propio: '{q}' ...", end=" ", flush=True)
+        try:
+            req = urllib.request.Request(
+                "https://www.bing.com/news/search?format=rss&q=" + urllib.parse.quote(q), headers=_UA_IMG)
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                crudos = list(ET.fromstring(resp.read()).iter("item"))
+        except Exception as e:
+            print(f"búsqueda falló ({str(e)[:80]})")
+            continue
+        items = []
+        for it in crudos[:10]:
+            link = it.findtext("link") or ""
+            u = urllib.parse.parse_qs(urllib.parse.urlparse(link).query).get("url", [link])[0]
+            dom = urllib.parse.urlparse(u).netloc.replace("www.", "")
+            if u.startswith("http") and dom and dom != dom_fuente and u not in vistos:
+                items.append((it.findtext("title") or "", it.findtext("description") or "", u))
+        iguales = _misma_noticia(nota, items)
+        print(f"{len(items)} resultado(s), {len(iguales)} del mismo hecho")
+        for tit, _, u in iguales:
+            vistos.add(u)
+            probados += 1
+            print(f"      → {urllib.parse.urlparse(u).netloc}: «{tit[:70]}» ...", end=" ", flush=True)
+            ruta = elegir_mejor_foto_fuente(dict(nota, url_original=u, imagen="", skip_og_image=False, _estricta=True), nota_id)
+            if ruta or probados >= 5:
+                return ruta
+    return None
+
+
 def buscar_foto_otro_medio(nota, nota_id):
     """Si la fuente no tiene foto usable: busca LA MISMA noticia en otro medio (Bing Noticias)
     y usa su foto (16/12/2026, Marto: "si falla buscar la misma foto en otro medio, la misma
@@ -2492,10 +2612,12 @@ def buscar_foto_otro_medio(nota, nota_id):
             if ruta:
                 return ruta
             if probados >= 5:
-                return None
+                break
+        if probados >= 5:
+            break
     if not probados:
         print("ningún otro medio con la misma noticia")
-    return None
+    return _foto_por_nombre_propio(nota, nota_id, dom_fuente, vistos)
 
 
 _BANCOS_STOCK = ("shutterstock", "alamy", "gettyimages", "istockphoto", "dreamstime", "123rf",
@@ -2515,18 +2637,19 @@ def buscar_foto_web(nota, nota_id):
     for w in re.findall(r"[a-z0-9]+", _sin_tildes(titulo)):
         if w in clave and w not in orden:
             orden.append(w)
-    for n in (6, 4):
-        q = " ".join(orden[:n])
+    for q in dict.fromkeys([" ".join(orden[:6]), " ".join(orden[:4])] + _nombres_propios(nota, 2)):
         print(f"    [{nota_id}] búsqueda web de la foto: '{q}' ...", end=" ", flush=True)
+        # La página común de Bing dejó de traer los resultados en el HTML (dic. 2026): se usa la dirección
+        # que carga las tandas de imágenes, que sí los trae.
         try:
-            req = urllib.request.Request("https://www.bing.com/images/search?form=HDRSC2&q=" + urllib.parse.quote(q),
-                                         headers=_UA_IMG)
+            req = urllib.request.Request("https://www.bing.com/images/async?first=0&count=35&mmasync=1&q="
+                                         + urllib.parse.quote(q), headers=_UA_IMG)
             with urllib.request.urlopen(req, timeout=12) as resp:
                 pag = resp.read().decode("utf-8", errors="ignore")
         except Exception as e:
             print(f"falló ({str(e)[:80]})")
-            return None
-        urls = []
+            continue
+        urls, dudosas = [], []
         for m in re.findall(r'\bm="(\{[^"]+\})"', pag):
             try:
                 d = json.loads(_html.unescape(m))
@@ -2539,22 +2662,23 @@ def buscar_foto_web(nota, nota_id):
             comunes = clave & (_palabras_clave_titulo(t) | _palabras_clave_titulo(purl.replace("-", " ")))
             if len(comunes) >= 3 and len(comunes) >= 0.4 * min(len(clave), 8):
                 urls.append(murl)
-            if len(urls) >= 4:
-                break
+            else:
+                dudosas.append((t, str(d.get("desc", "")) + " " + purl, murl))
+        urls = (urls + [u for _, _, u in _misma_noticia(nota, dudosas[:12])])[:4]
         if urls:
             print(f"{len(urls)} coincidencia(s) ·", end=" ")
             ruta = elegir_mejor_foto_fuente(dict(nota, imagen=""), nota_id, urls_directas=urls)
             if ruta:
                 return ruta
-            return None
-        print("sin coincidencias")
+        else:
+            print("sin coincidencias")
     return None
 
 
 FAL_KEY = os.environ.get("FAL_KEY", "")
 
 
-def generar_foto_ia(nota, nota_id):
+def generar_foto_ia(nota, nota_id, evitar=""):
     """Paso 5 (último): imagen ILUSTRATIVA generada con IA (fal.ai FLUX dev, ~US$0,03).
     Estilo ilustración editorial, sin texto ni personas reconocibles; la página de la nota
     muestra 'Imagen ilustrativa generada con IA' (archivo *-ia.webp)."""
@@ -2563,12 +2687,27 @@ def generar_foto_ia(nota, nota_id):
     import io
     from PIL import Image
     tema = f"{nota.get('titulo', '')}. {nota.get('bajada', '')}"[:600]
+    # Primero se piensa la ESCENA concreta de la noticia. Con el título solo, el generador devolvía un
+    # paisaje cualquiera (27/12/2026: una ruta vacía para una nota de subsidios a pymes).
+    pedido = ("You are the photo editor of a Patagonian newspaper. Describe in English, in at most 60 words, ONE "
+              "concrete scene that illustrates this news story at first glance: who is doing what, with which "
+              "objects, in which real place and season (December to March is summer). Show the SUBJECT of the story "
+              "(the activity, trade, animal, machine or public service involved), not a generic landscape. Do not "
+              "mention signs, text, logos, flags or real named people. Do not invent disasters or injuries.\n\n"
+              f"NEWS (Spanish): {tema}\n{re.sub('<[^>]+>', ' ', str(nota.get('cuerpo', '')))[:900]}\n")
+    if evitar:
+        pedido += f"\nA previous image was rejected because: {evitar}. Propose a clearly different, more specific scene.\n"
+    try:
+        escena = _preguntar_texto(pedido + "\nAnswer only with the scene.", 200)[:600]
+        print(f"    [{nota_id}] escena para IA: {escena[:160]}")
+    except Exception as e:
+        print(f"    [{nota_id}] sin escena para IA ({str(e)[:80]})")
+        escena = f"Subject of the news (in Spanish): {tema}"
     # Sin nombrar banderas ni texto: mencionarlos (aunque sea para prohibirlos) hace que aparezcan.
     prompt = ("Editorial illustration for a news article from Patagonia (southern Argentina and Chile), "
               "painterly digital art style, clearly an illustration and not a photograph, natural light. "
-              f"Subject of the news (in Spanish): {tema} "
-              "Setting looks like real Patagonia: windswept arid steppe, Andes peaks, glacial lakes, "
-              "southern beech forests or the South Atlantic coast, whichever fits the subject. "
+              f"{escena} "
+              "The people, objects and activity are the main focus; the background fits real Patagonia. "
               "Clean, uncluttered composition with blank plain surfaces: walls, poles and boards are empty "
               "and unmarked. People appear small, from behind or anonymous.")
     print(f"    [{nota_id}] generando imagen con IA ...", end=" ", flush=True)
@@ -2657,15 +2796,22 @@ def resolver_imagen(nota, fotos_propias, fotos_usadas):
             return foto_propia
         print(f"    [{nota_id}] archivo propio descartado ({motivo}) → IA")
 
-    ia = generar_foto_ia(nota, nota_id)
-    if ia and _revisar_archivo(ia, nota):
-        return ia
-    if ia:
+    # Hasta 3 intentos: si el control la rechaza, el motivo se le pasa al siguiente.
+    evitar = ""
+    for _ in range(3):
+        ia = generar_foto_ia(nota, nota_id, evitar)
+        if not ia:
+            break
+        motivos = []
+        if _revisar_archivo(ia, nota, motivos):
+            return ia
+        evitar = "; ".join(motivos)[:200]
         os.remove(os.path.join(os.path.dirname(__file__), ia))
 
     fallback = _foto_fallback(fotos_usadas)
     if fallback:
         print(f"    [{nota_id}] fallback: {fallback}")
+        print(f"::warning::La nota {nota_id} salió con el LOGO: falló toda la búsqueda de foto")
         return fallback
 
     return None
