@@ -1980,6 +1980,14 @@ def _bytes_imagen(url, timeout=12):
         req = urllib.request.Request(url, headers=_UA_IMG)
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             data = resp.read()
+        # AVIF (El Patagónico lo usa desde dic. 2026): no se reconocía y la nota salía con el logo
+        # (tapa glaciares de roca, 26/12/2026). Se pasa a JPEG y sigue el camino de siempre.
+        if data[4:12] in (b"ftypavif", b"ftypavis"):
+            import io
+            from PIL import Image
+            buf = io.BytesIO()
+            Image.open(io.BytesIO(data)).convert("RGB").save(buf, "JPEG", quality=95)
+            data = buf.getvalue()
         return data if _es_imagen_raster(data) else None
     except Exception:
         return None
@@ -1992,6 +2000,10 @@ def _variantes_url_hd(url):
     if "auth=" not in url:  # URLs firmadas (resizer de Página12, etc.) no se tocan
         u = re.sub(r'-\d{2,4}x\d{2,4}(?=\.(?:jpe?g|png|webp)(?:\?|$))', '', url)   # WordPress: foto-300x200.jpg → foto.jpg
         u = re.sub(r'([?&](?:w|width|resize)=)\d+', lambda m: m.group(1) + "1600", u)
+        # El Chubut declara un recorte de 600×365 (?&cw=600&ch=365), menor al mínimo de 600×400: se
+        # descartaba siempre y salía el logo o una foto ajena. Sin parámetros baja la original.
+        if "pxbcdn." in u:
+            u = u.split("?")[0]
         if u != url:
             out.append(u)
     out.append(url)
