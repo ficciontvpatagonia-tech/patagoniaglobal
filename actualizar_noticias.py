@@ -2035,8 +2035,14 @@ def _urls_imagen_pagina(url_articulo, cuerpo=True):
         for pat in (rf'<meta[^>]+(?:property|name)=["\']{prop}["\'][^>]+content=["\']([^"\']+)["\']',
                     rf'<meta[^>]+content=["\']([^"\']+)["\'][^>]+(?:property|name)=["\']{prop}["\']'):
             m = re.search(pat, html, re.IGNORECASE)
-            if m and m.group(1).startswith("http") and m.group(1) not in urls:
-                urls.append(m.group(1).strip())
+            if not m or not m.group(1).strip():
+                continue
+            # Tiempo Sur declara la foto con dirección relativa (/uploads/…) y con su franja roja (_zocalo801);
+            # la misma foto limpia es _main1 (29/12/2026: se ignoraba y salió un dibujo de IA con policías).
+            u = urllib.parse.urljoin(url_articulo, m.group(1).strip())
+            u = re.sub(r'_zocalo\d+\.jpe?g$', '_main1.jpg', u)
+            if u.startswith("http") and u not in urls:
+                urls.append(u)
     # Fotos DENTRO del cuerpo del artículo (16/12/2026, Marto: "usar siempre la del medio").
     # Algunos medios (INACH, WordPress sin plugin SEO) no declaran og:image y solo tienen las
     # fotos en el texto → antes se caía a Unsplash (caso Matices/INACH: salió un Van Gogh).
@@ -2693,7 +2699,11 @@ def generar_foto_ia(nota, nota_id, evitar=""):
               "concrete scene that illustrates this news story at first glance: who is doing what, with which "
               "objects, in which real place and season (December to March is summer). Show the SUBJECT of the story "
               "(the activity, trade, animal, machine or public service involved), not a generic landscape. Do not "
-              "mention signs, text, logos, flags or real named people. Do not invent disasters or injuries.\n\n"
+              "mention signs, text, logos, flags or real named people. Do not invent disasters or injuries. "
+              # 29/12/2026 (Marto): el generador dibuja policías y patrulleros de EE. UU.
+              "Never include police, soldiers, uniforms, patrol cars or any vehicle: for stories about security or "
+              "controls, show the event, town or product involved instead. Vegetation, houses and clothing must be "
+              "those of that exact Patagonian place.\n\n"
               f"NEWS (Spanish): {tema}\n{re.sub('<[^>]+>', ' ', str(nota.get('cuerpo', '')))[:900]}\n")
     if evitar:
         pedido += f"\nA previous image was rejected because: {evitar}. Propose a clearly different, more specific scene.\n"
