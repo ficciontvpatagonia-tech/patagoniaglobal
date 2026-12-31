@@ -1,14 +1,22 @@
 {
   "_info": "Feed de la sección Deportes & Aventura. Actualizado por actualizar_deportes.py. NO editar manualmente salvo corrección de emergencia.",
   "principal": {
-    "id": "20261226-un-barilochense-dirigira-la-seleccion-argentina-de-remo-dep",
-    "tag": "🏃 Deportes",
-    "titulo": "Un barilochense dirigirá la selección argentina de remo",
-    "bajada": "Agustín Radero, surgido del club de Regatas Bariloche y con ocho años de trabajo en Australia, ya realizó su primera convocatoria nacional desde Tigre.",
-    "imagen": "fotos/foto-20261226-un-barilochense-dirigira-la-seleccion-argentina-de-remo-dep.webp",
+    "id": "20261231-juan-cruz-iraldi-el-barilochense-que-juega-voley-en-dep",
+    "tag": "🏐 Deportes",
+    "titulo": "Juan Cruz Iraldi, el barilochense que juega vóley en Boca y coronó un año imparable",
+    "bajada": "A los 19 años, el jugador formado en el BVC firmó en septiembre con el xeneize para la Liga Nacional y sumó un título con la selección juvenil.",
+    "imagen": "fotos/foto-20261231-juan-cruz-iraldi-el-barilochense-que-juega-voley-en-dep.webp",
     "meta": "Hoy · Bariloche2000"
   },
   "secundarias": [
+    {
+      "id": "20261226-un-barilochense-dirigira-la-seleccion-argentina-de-remo-dep",
+      "tag": "🏃 Deportes",
+      "titulo": "Un barilochense dirigirá la selección argentina de remo",
+      "bajada": "Agustín Radero, surgido del club de Regatas Bariloche y con ocho años de trabajo en Australia, ya realizó su primera convocatoria nacional desde Tigre.",
+      "imagen": "fotos/foto-20261226-un-barilochense-dirigira-la-seleccion-argentina-de-remo-dep.webp",
+      "meta": "Hoy · Bariloche2000"
+    },
     {
       "id": "20261224-puyehue-abrio-su-temporada-estival-2027-con-una-prueba-dep",
       "tag": "🏃 Deportes",
@@ -16,7 +24,9 @@
       "bajada": "La competencia, organizada por Conquista Chile y Swim Run Chile con apoyo municipal, reunió a deportistas desde la Región Metropolitana hasta Los Lagos en el lago Puyehue.",
       "imagen": "fotos/foto-20261224-puyehue-abrio-su-temporada-estival-2027-con-una-prueba-dep.webp",
       "meta": "Hoy · Paislobo"
-    },
+    }
+  ],
+  "row_cards": [
     {
       "id": "20261219-comodoro-fight-club-12-se-despide-con-70-combates-y-su-dep",
       "tag": "🏃 Deportes",
@@ -24,9 +34,7 @@
       "bajada": "El Gimnasio municipal Nº 1 abre puertas este sábado desde las 13 para la XII edición del CFC, con seis cinturones en juego y la final entre Anthony Guzmán y Ricardo Buldorini.",
       "imagen": "fotos/foto-20261219-comodoro-fight-club-12-se-despide-con-70-combates-y-su-dep.webp",
       "meta": "Hoy · El Patagónico"
-    }
-  ],
-  "row_cards": [
+    },
     {
       "id": "20261216-bariloche-habilito-inscripciones-para-actividades-dep",
       "tag": "🏃 Deportes",
@@ -50,14 +58,6 @@
       "bajada": "Gabriel Gómez venció por nocaut técnico en el primer round en 64 kilos y Nicolás Arroyo ganó por puntos en 69 kilos en la \"Noche de Talentos\" de Landa Box.",
       "imagen": "fotos/foto-20261215-bariloche-festejo-dos-triunfos-en-el-ring-de-san-dep.webp",
       "meta": "Hoy · Bariloche2000 (Bariloche)"
-    },
-    {
-      "id": "20261212-el-hockey-del-valle-del-chubut-y-austral-estreno-la-dep",
-      "tag": "🏃 Deportes",
-      "titulo": "El hockey del Valle del Chubut y Austral estrenó la Copa de Campeones con triunfos juveniles",
-      "bajada": "Veinte equipos de las asociaciones del Valle del Chubut y Austral disputaron la primera jornada en el Club Bigornia, con victorias de Puerto Madryn y CEC en las categorías juveniles.",
-      "imagen": "fotos/foto-20261212-el-hockey-del-valle-del-chubut-y-austral-estreno-la-dep.webp",
-      "meta": "Hoy · El Chubut"
     }
   ]
 }
