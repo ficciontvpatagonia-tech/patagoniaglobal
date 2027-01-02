@@ -2371,12 +2371,19 @@ def elegir_mejor_foto_fuente(nota, nota_id, urls_directas=None):
         declaradas.append(rss)
     # Medios que suelen imprimir su logo: solo con control estricto (nunca sin revisión).
     con_logo = any(d in str(url_nota).lower() for d in FUENTES_FOTO_CON_LOGO)
+    limpias = [u for u in declaradas if "//adnsur-assets" in u]
+    if con_logo and limpias:      # ADN Sur: la foto principal viene limpia; la tarjeta og:image trae el logo encima
+        declaradas = limpias
+    # Sin servicio de revisión (02/01/2027: fal.ai retirado por costo) vale la foto principal del medio de
+    # la nota. La de OTRO medio no: suele traer su logo (prueba 02/01: La Opinión Austral). Antes salía el LOGO (30 y 31/12/2026).
+    sin_revision_ok = (bool(limpias) or not con_logo) and not nota.get("_estricta")
     tandas = [(declaradas, not con_logo and not nota.get("_estricta"))]   # otro medio: también estricto
     if usar_pagina:
         tandas.append(([u for u in _urls_imagen_pagina(url_nota) if u not in declaradas], False))
     for urls, declarada in tandas:
         if urls:
-            ruta = _elegir_entre(urls, nota, nota_id, declarada)
+            es_principal = urls is declaradas and sin_revision_ok
+            ruta = _elegir_entre(urls, dict(nota, _sin_revision_ok=es_principal), nota_id, declarada)
             if ruta:
                 return ruta
     return None
@@ -2433,7 +2440,7 @@ def _elegir_entre(urls, nota, nota_id, declarada):
     elegida = reserva = None
     for area, w, hh, v, data in cand[:4]:
         res = _revisar_foto(data, nota)
-        motivo = _motivo_rechazo(res, declarada)
+        motivo = _motivo_rechazo(res, declarada or (res is None and bool(nota.get("_sin_revision_ok"))))
         if motivo:
             print(f"{w}×{hh} ✗ {motivo}", end=" · ")
             continue
