@@ -316,6 +316,20 @@ def es_patagonica(titulo, resumen):
     return any(kw in texto for kw in PALABRAS_CLAVE)
 
 
+# POLÍTICA PARTIDARIA: fuera (Marto, 02/01/2027: "noticias políticas no"). Partidos, internas, candidaturas y
+# elecciones. No alcanza a Malvinas/soberanía ni a obras o medidas de gobierno con efecto en el territorio.
+_POLITICA_PARTIDARIA = re.compile(
+    r"libertad avanza|libertari[oa]s?\b|\bLLA\b|\bUCR\b|\bPJ\b|\bUDI\b|peronis|kirchneris|justicialis|radicalismo|"
+    r"juntos por el cambio|frente amplio|partido republicano|renovaci[oó]n nacional|chile vamos|"
+    r"precandidat|candidat[oa]s? a\b|candidatura|cierre de listas|\belecciones\b|electoral|balotaje|"
+    r"intervenci[oó]n del partido|interna partidaria|encuesta pol[ií]tica", re.IGNORECASE)
+
+
+def es_politica_partidaria(titulo):
+    t = re.sub(r"\b(?:LLA|UCR|PJ|UDI)\b", lambda m: m.group(0) if m.group(0).isupper() else "", titulo or "")
+    return bool(_POLITICA_PARTIDARIA.search(t))
+
+
 # Keywords de alta prioridad editorial (peso x3 en el scoring)
 _PALABRAS_PRIORITARIAS = frozenset([
     "glaciar", "glaciares", "ley de glaciares", "pesca ilegal",
@@ -848,6 +862,8 @@ def fetch_noticias_crudas():
                 titulo_lower = titulo.lower()
                 if any(frase in titulo_lower for frase in titulos_vetados):
                     continue
+                if es_politica_partidaria(titulo):
+                    continue
                 if es_patagonica(titulo, resumen):
                     articulo = {
                         "fuente":           fuente["nombre"],
@@ -1078,7 +1094,8 @@ PRIORIDADES para la TAPA — orden estricto:
 5. DESARROLLO: infraestructura, conectividad, energía con impacto concreto.
 TAPA: si la misma historia aparece en múltiples medios, tiene prioridad automática.
 
-DESCARTAR SIEMPRE: policiales, accidentes de tránsito, crónica roja, economía nacional sin anclaje patagónico, política sin efecto territorial concreto.
+DESCARTAR SIEMPRE: policiales, accidentes de tránsito, crónica roja, economía nacional sin anclaje patagónico.
+NADA DE POLÍTICA: descartá toda nota sobre partidos, internas, intervenciones partidarias, candidatos, listas, elecciones, encuestas, peleas o declaraciones entre dirigentes, aunque ocurra en la Patagonia. Una medida de gobierno solo entra si el centro de la nota es el hecho concreto (obra, servicio, ambiente, producción), no el dirigente.
 
 FUENTES EN INGLÉS (Penguin News — Malvinas/Falkland Islands): las notas pueden llegar en inglés. Traducí y reescribí en español con voz propia. El campo "pais" para estas notas es "malvinas".
 
